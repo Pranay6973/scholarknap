@@ -81,7 +81,7 @@ export function AppShellSidebar({
             className="flex h-10 w-full items-center overflow-hidden cursor-pointer"
           >
             <span className="flex h-10 w-[38px] shrink-0 items-center justify-center">
-              <BrandLogo size={24} showText={false} />
+              <BrandLogo size={34} showText={false} />
             </span>
             <span
               className={`flex-1 min-w-0 pl-2 font-mono text-[15px] font-semibold tracking-tight text-[var(--ui-ink)] whitespace-nowrap transition-opacity duration-150 text-left ${
@@ -176,7 +176,7 @@ export function AppShellSidebar({
                 }}
                 className="cursor-pointer"
               >
-                <BrandLogo size={24} />
+                <BrandLogo size={32} />
               </button>
               <button
                 type="button"

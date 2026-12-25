@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, Moon, Search, Sun } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Search } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { SiteFooter } from '@/components/SiteFooter';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { US_STATES } from '@/data/constants';
 import { loadMajorsForCollege, searchColleges } from '@/lib/gradbuddyClient';
 import { defaultTagsForDivision } from '@/lib/shareState';
-import { useTheme } from '@/lib/theme';
 import type { CollegeItem, DegreeType, HousingOption, MajorItem, StudentProfile } from '@/types/gradbuddy';
 
 interface OnboardingPageProps {
@@ -27,7 +27,6 @@ export function OnboardingPage({
   onRetryColleges,
   onSignOut,
 }: OnboardingPageProps) {
-  const { isDark, toggleTheme } = useTheme();
   const [step, setStep] = useState<1 | 2 | 3>(1);
 
   const [division, setDivision] = useState<'high-school' | 'college'>('college');
@@ -136,7 +135,7 @@ export function OnboardingPage({
       <header className="h-16 md:h-20 ui-divider-b bg-[var(--ui-bg)]/90 backdrop-blur-md">
         <div className="h-full w-full px-4 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <BrandLogo size={22} />
+            <BrandLogo size={32} />
             <span className="hidden sm:inline-flex items-center gap-1.5 ui-dashed bg-[var(--ui-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--ui-muted)]">
               <span>Onboarding</span>
               <span className="text-[var(--ui-faint)]">/</span>
@@ -144,14 +143,7 @@ export function OnboardingPage({
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="ui-btn ui-dashed flex h-9 w-9 items-center justify-center bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer"
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
+            <ThemeToggle />
             <button
               type="button"
               onClick={onSignOut}

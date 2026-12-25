@@ -13,17 +13,15 @@ import {
   Layers,
   Lock,
   Menu,
-  Moon,
   Scale,
   ShieldCheck,
-  Sun,
   Terminal,
   Zap,
 } from 'lucide-react';
 import { AppShellSidebar, type SidebarNavGroup } from '@/components/AppShellSidebar';
 import { BrandLogo } from '@/components/BrandLogo';
 import { SiteFooter } from '@/components/SiteFooter';
-import { useTheme } from '@/lib/theme';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface LandingPageProps {
   apiStatus: 'checking' | 'live' | 'offline';
@@ -205,7 +203,6 @@ const CLI_SNIPPETS = [
 ] as const;
 
 export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
-  const { isDark, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activePreview, setActivePreview] = useState<(typeof PREVIEW_TABS)[number]['id']>('planner');
   const [activeWorkflow, setActiveWorkflow] = useState<(typeof WORKFLOW_MODES)[number]['id']>('hs');
@@ -277,7 +274,7 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                 >
                   <Menu className="h-4 w-4" />
                 </button>
-                <BrandLogo size={22} />
+                <BrandLogo size={32} />
               </div>
 
               <div className="hidden lg:flex items-center gap-2 font-mono text-xs">
@@ -318,15 +315,7 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                 <span>API Status</span>
               </a>
 
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="ui-btn ui-dashed flex h-9 w-9 items-center justify-center bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer"
-              >
-                {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-              </button>
+              <ThemeToggle />
 
               <button
                 type="button"

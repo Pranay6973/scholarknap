@@ -1,4 +1,5 @@
 import { BrandLogo } from '@/components/BrandLogo';
+import { useTheme } from '@/lib/theme';
 
 interface FooterLink {
   label: string;
@@ -12,6 +13,8 @@ interface SiteFooterProps {
 }
 
 export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
+  const { isDark } = useTheme();
+
   const productLinks: FooterLink[] =
     mode === 'public'
       ? [
@@ -52,7 +55,7 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
         <button
           type="button"
           onClick={item.onClick}
-          className="hover:text-white transition-colors cursor-pointer text-left"
+          className="hover:text-[var(--ui-ink)] transition-colors cursor-pointer text-left"
         >
           {item.label}
         </button>
@@ -65,38 +68,39 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
           href={item.href}
           target={external ? '_blank' : undefined}
           rel={external ? 'noreferrer noopener' : undefined}
-          className="hover:text-white transition-colors"
+          className="hover:text-[var(--ui-ink)] transition-colors"
         >
           {item.label}
         </a>
       );
     }
-    return <span className="text-zinc-400">{item.label}</span>;
+    return <span className="text-[var(--ui-muted)]">{item.label}</span>;
   };
 
   return (
     <footer
-      className="relative mt-auto overflow-hidden border-t border-white/10 pt-14 text-zinc-400"
+      className="relative mt-auto overflow-hidden border-t border-[var(--ui-border)] pt-14 text-[var(--ui-muted)] transition-colors duration-200"
       style={{
-        background:
-          'radial-gradient(60% 90% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%), #09090b',
+        background: isDark
+          ? 'radial-gradient(60% 90% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%), #09090b'
+          : 'radial-gradient(60% 90% at 50% 0%, rgba(9, 9, 11, 0.045), transparent 70%), #f4f4f5',
       }}
     >
       <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 xl:px-12">
-        <div className="grid grid-cols-1 gap-8 border-b border-dashed border-white/15 pb-10 md:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 border-b border-dashed border-[var(--ui-border)] pb-10 md:grid-cols-12">
           <div className="md:col-span-5 space-y-3">
             <div className="inline-flex items-center gap-2.5">
-              <BrandLogo size={24} inverted />
+              <BrandLogo size={36} inverted={isDark} />
             </div>
-            <p className="max-w-xs font-mono text-xs leading-relaxed text-zinc-400">
+            <p className="max-w-xs font-mono text-xs leading-relaxed text-[var(--ui-muted)]">
               Exact 0/1 knapsack scholarship optimization, live GradBuddy HiGHS-WASM planning, and local-first privacy.
             </p>
           </div>
 
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6 font-mono text-xs">
             <div className="space-y-2.5">
-              <div className="text-[10.5px] uppercase tracking-wider text-zinc-500">Product</div>
-              <ul className="space-y-2 text-zinc-300">
+              <div className="text-[10.5px] uppercase tracking-wider text-[var(--ui-faint)]">Product</div>
+              <ul className="space-y-2 text-[var(--ui-muted)]">
                 {productLinks.map((item) => (
                   <li key={item.label}>{renderItem(item)}</li>
                 ))}
@@ -104,8 +108,8 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
             </div>
 
             <div className="space-y-2.5">
-              <div className="text-[10.5px] uppercase tracking-wider text-zinc-500">Engines</div>
-              <ul className="space-y-2 text-zinc-300">
+              <div className="text-[10.5px] uppercase tracking-wider text-[var(--ui-faint)]">Engines</div>
+              <ul className="space-y-2 text-[var(--ui-muted)]">
                 {engineLinks.map((item) => (
                   <li key={item.label}>{renderItem(item)}</li>
                 ))}
@@ -113,8 +117,8 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
             </div>
 
             <div className="space-y-2.5">
-              <div className="text-[10.5px] uppercase tracking-wider text-zinc-500">Security</div>
-              <ul className="space-y-2 text-zinc-300">
+              <div className="text-[10.5px] uppercase tracking-wider text-[var(--ui-faint)]">Security</div>
+              <ul className="space-y-2 text-[var(--ui-muted)]">
                 {securityLinks.map((item) => (
                   <li key={item.label}>{renderItem(item)}</li>
                 ))}
@@ -123,7 +127,7 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
           </div>
         </div>
 
-        <div className="mt-4 flex flex-col justify-between gap-2 font-mono text-[11px] text-zinc-500 sm:flex-row">
+        <div className="mt-4 flex flex-col justify-between gap-2 font-mono text-[11px] text-[var(--ui-faint)] sm:flex-row">
           <span>ScholarKnap · Built for Cosmo Hacks 2026 · MIT</span>
           <span>Live Data: plan.gradbuddy.io · Zero Mock Data · Local-First</span>
         </div>
@@ -139,9 +143,9 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
             className="font-mono font-semibold"
             fontSize="158"
             letterSpacing="-6"
-            stroke="rgba(255,255,255,0.34)"
+            stroke={isDark ? 'rgba(255,255,255,0.34)' : 'rgba(9,9,11,0.18)'}
             strokeWidth="1.35"
-            fill="rgba(255,255,255,0.035)"
+            fill={isDark ? 'rgba(255,255,255,0.035)' : 'rgba(9,9,11,0.035)'}
           >
             ScholarKnap
           </text>

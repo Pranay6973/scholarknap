@@ -6,11 +6,9 @@ import {
   FileText,
   LogOut,
   Menu,
-  Moon,
   Scale,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
   User,
 } from 'lucide-react';
 import ClickSpark from '@/components/reactbits/ClickSpark';
@@ -27,6 +25,7 @@ import { LandingPage } from '@/components/LandingPage';
 import { OnboardingPage } from '@/components/OnboardingPage';
 import { PlannerView } from '@/components/PlannerView';
 import { SiteFooter } from '@/components/SiteFooter';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import {
   createActivityEntry,
   createEmptyWorkspace,
@@ -72,7 +71,7 @@ const TAB_LABELS: Record<AppTab, string> = {
 };
 
 export default function App() {
-  const { isDark, toggleTheme } = useTheme();
+  const { isDark } = useTheme();
   const [session, setSession] = useState<AuthSession | null>(() => getActiveSession());
   const [publicView, setPublicView] = useState<PublicView>('landing');
   const [activeTab, setActiveTab] = useState<AppTab>('planner');
@@ -581,7 +580,7 @@ export default function App() {
                   <Menu className="h-4 w-4" />
                 </button>
                 <div className="lg:hidden shrink-0">
-                  <BrandLogo size={22} />
+                  <BrandLogo size={32} />
                 </div>
 
                 <div className="hidden lg:flex items-center gap-2 font-mono text-xs min-w-0">
@@ -625,14 +624,7 @@ export default function App() {
                   <span>API</span>
                 </a>
 
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                  className="ui-btn ui-dashed inline-flex h-9 w-9 items-center justify-center bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer"
-                >
-                  {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-                </button>
+                <ThemeToggle />
 
                 <button
                   type="button"

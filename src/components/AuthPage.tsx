@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowLeft, Eye, EyeOff, Lock, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
 import { SiteFooter } from '@/components/SiteFooter';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { registerAccount, signInAccount, type AuthSession } from '@/lib/auth';
-import { useTheme } from '@/lib/theme';
 
 interface AuthPageProps {
   initialMode: 'login' | 'signup';
@@ -12,7 +12,6 @@ interface AuthPageProps {
 }
 
 export function AuthPage({ initialMode, onAuthenticated, onBack }: AuthPageProps) {
-  const { isDark, toggleTheme } = useTheme();
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -59,17 +58,10 @@ export function AuthPage({ initialMode, onAuthenticated, onBack }: AuthPageProps
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Home</span>
             </button>
-            <BrandLogo size={22} />
+            <BrandLogo size={32} />
           </div>
 
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="ui-btn ui-dashed flex h-9 w-9 items-center justify-center bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          <ThemeToggle />
         </div>
       </header>
 
