@@ -94,7 +94,10 @@ export default function App() {
   const [majors, setMajors] = useState<MajorItem[]>([]);
   const [apiStatus, setApiStatus] = useState<'checking' | 'live' | 'offline'>('checking');
 
-  const [plan, setPlan] = useState<GradBuddyPlanResult | null>(null);
+  const [plan, setPlan] = useState<GradBuddyPlanResult | null>(() => {
+    const active = getActiveSession();
+    return active ? loadWorkspace(active.userId).lastPlan : null;
+  });
   const [planError, setPlanError] = useState<string | null>(null);
   const [loadingPlan, setLoadingPlan] = useState(false);
 
@@ -201,6 +204,10 @@ export default function App() {
         const result = await fetchGradBuddyPlan(targetProfile, annualExtra);
         setPlan(result);
         setApiStatus('live');
+        persistWorkspace((prev) => ({
+          ...prev,
+          lastPlan: result,
+        }));
         if (announce) {
           notify('Live GradBuddy Plan Ready', `${result.collegeName} (${result.majorName}) solved via ${result.engine}.`);
           logAction('plan', 'Ran live GradBuddy plan', `${result.collegeName} · ${result.majorName} (${formatCurrency(result.totalBorrowed)} borrowed)`);
@@ -221,7 +228,7 @@ export default function App() {
         setLoadingPlan(false);
       }
     },
-    [notify, logAction]
+    [notify, logAction, persistWorkspace]
   );
 
   const clearStaleHash = useCallback(() => {
@@ -232,9 +239,10 @@ export default function App() {
 
   const handleAuthenticated = useCallback((nextSession: AuthSession) => {
     clearStaleHash();
+    const loaded = loadWorkspace(nextSession.userId);
     setSession(nextSession);
-    setWorkspace(loadWorkspace(nextSession.userId));
-    setPlan(null);
+    setWorkspace(loaded);
+    setPlan(loaded.lastPlan);
     setPlanError(null);
     setActiveTab('planner');
   }, [clearStaleHash]);
@@ -313,11 +321,12 @@ export default function App() {
             ? c.default_housing
             : profile?.housing ?? 'on_campus',
       });
+      persistWorkspace((prev) => ({ ...prev, lastPlan: null }));
       setPlan(null);
       setPlanError(null);
       notify('School updated', `Click "Calculate Live Plan" to run live numbers for ${c.name}.`);
     },
-    [handleUpdateProfile, profile?.collegeState, profile?.degreeType, profile?.housing, notify]
+    [handleUpdateProfile, persistWorkspace, profile?.collegeState, profile?.degreeType, profile?.housing, notify]
   );
 
   const handleAddScholarship = useCallback(

@@ -4,6 +4,7 @@ import {
   DegreeTypeSchema,
   HousingSchema,
   type ActivityEntry,
+  type GradBuddyPlanResult,
   type OfferScenario,
   type ScholarshipItem,
   type StudentProfile,
@@ -115,6 +116,7 @@ export interface UserWorkspace {
   excludedIds: string[];
   offers: OfferScenario[];
   activity: ActivityEntry[];
+  lastPlan: GradBuddyPlanResult | null;
 }
 
 /** Parses JSON while dropping prototype-pollution keys (__proto__, constructor, prototype). */
@@ -380,6 +382,28 @@ export function createEmptyWorkspace(): UserWorkspace {
     excludedIds: [],
     offers: [],
     activity: [],
+    lastPlan: null,
+  };
+}
+
+function isValidPlan(plan: unknown): plan is GradBuddyPlanResult {
+  if (!plan || typeof plan !== 'object') return false;
+  const o = plan as Record<string, unknown>;
+  return (
+    typeof o.collegeId === 'string' &&
+    Array.isArray(o.loans) &&
+    typeof o.startingIncome === 'number' &&
+    Number.isFinite(o.startingIncome) &&
+    typeof o.totalBorrowed === 'number' &&
+    Number.isFinite(o.totalBorrowed)
+  );
+}
+
+function compactPlanForStorage(plan: GradBuddyPlanResult): GradBuddyPlanResult {
+  return {
+    ...plan,
+    monthlySeries: [],
+    details: [],
   };
 }
 
@@ -398,23 +422,14 @@ function isValidOffer(item: unknown): item is OfferScenario {
   }
   const profCheck = StudentProfileSchema.safeParse(o.profile);
   if (!profCheck.success) return false;
-  return Boolean(
-    o.plan &&
-      typeof o.plan === 'object' &&
-      Array.isArray((o.plan as Record<string, unknown>).loans) &&
-      typeof (o.plan as Record<string, unknown>).startingIncome === 'number'
-  );
+  return isValidPlan(o.plan);
 }
 
 /** Strips heavy unused monthly arrays before persisting saved offer comparisons. */
 function compactOfferForStorage(offer: OfferScenario): OfferScenario {
   return {
     ...offer,
-    plan: {
-      ...offer.plan,
-      monthlySeries: [],
-      details: [],
-    },
+    plan: compactPlanForStorage(offer.plan),
   };
 }
 
@@ -456,6 +471,7 @@ export function loadWorkspace(userId: string): UserWorkspace {
         : [],
       offers,
       activity,
+      lastPlan: isValidPlan(obj.lastPlan) ? obj.lastPlan : null,
     };
   } catch {
     return createEmptyWorkspace();
@@ -468,6 +484,7 @@ export function saveWorkspace(userId: string, ws: UserWorkspace): { ok: true } |
     scholarships: ws.scholarships.slice(0, MAX_SCHOLARSHIPS),
     offers: ws.offers.slice(0, MAX_OFFERS).map(compactOfferForStorage),
     activity: ws.activity.slice(0, MAX_ACTIVITY),
+    lastPlan: ws.lastPlan ? compactPlanForStorage(ws.lastPlan) : null,
   };
   return safeSetItem(`${WORKSPACE_PREFIX}${userId}`, JSON.stringify(compacted));
 }

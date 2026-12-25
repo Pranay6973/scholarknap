@@ -83,7 +83,7 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
       style={{
         background: isDark
           ? 'radial-gradient(60% 90% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 70%), #09090b'
-          : 'radial-gradient(60% 90% at 50% 0%, rgba(9, 9, 11, 0.045), transparent 70%), #f4f4f5',
+          : '#ffffff',
       }}
     >
       <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 xl:px-12">
@@ -143,9 +143,9 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
             className="font-mono font-semibold"
             fontSize="158"
             letterSpacing="-6"
-            stroke={isDark ? 'rgba(255,255,255,0.34)' : 'rgba(9,9,11,0.18)'}
+            stroke={isDark ? 'rgba(255,255,255,0.34)' : 'rgba(0,0,0,0.14)'}
             strokeWidth="1.35"
-            fill={isDark ? 'rgba(255,255,255,0.035)' : 'rgba(9,9,11,0.035)'}
+            fill={isDark ? 'rgba(255,255,255,0.035)' : '#ffffff'}
           >
             ScholarKnap
           </text>
