@@ -1,0 +1,170 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root,
+html.dark {
+  color-scheme: dark;
+  --sk-bg: #05080f;
+  --sk-surface: rgba(11, 18, 32, 0.88);
+  --sk-surface-elevated: rgba(15, 23, 42, 0.92);
+  --sk-border: rgba(148, 163, 184, 0.16);
+  --sk-text: #f1f5f9;
+  --sk-text-muted: #94a3b8;
+  --sk-accent: #2dd4bf;
+  --sk-accent-soft: rgba(45, 212, 191, 0.14);
+}
+
+html.light {
+  color-scheme: light;
+  --sk-bg: #f6f9fc;
+  --sk-surface: rgba(255, 255, 255, 0.92);
+  --sk-surface-elevated: #ffffff;
+  --sk-border: rgba(15, 23, 42, 0.09);
+  --sk-text: #0f172a;
+  --sk-text-muted: #475569;
+  --sk-accent: #0d9488;
+  --sk-accent-soft: rgba(13, 148, 136, 0.11);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--sk-bg);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--sk-bg);
+    color: var(--sk-text);
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Smooth animated ambient light/dark gradient mesh so Light Mode feels genuinely alive & crafted */
+@keyframes sk-float-slow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(28px, -18px, 0) scale(1.06);
+  }
+}
+
+@keyframes sk-float-reverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-24px, 22px, 0) scale(1.05);
+  }
+}
+
+@keyframes sk-grid-drift {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 48px 48px;
+  }
+}
+
+.sk-orb-a {
+  animation: sk-float-slow 16s ease-in-out infinite;
+}
+
+.sk-orb-b {
+  animation: sk-float-reverse 20s ease-in-out infinite;
+}
+
+.sk-ambient-grid {
+  background-size: 48px 48px;
+  animation: sk-grid-drift 28s linear infinite;
+}
+
+html.dark .sk-ambient-grid {
+  background-image:
+    linear-gradient(to right, rgba(45, 212, 191, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+}
+
+html.light .sk-ambient-grid {
+  background-image:
+    linear-gradient(to right, rgba(13, 148, 136, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(2, 132, 199, 0.055) 1px, transparent 1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-orb-a,
+  .sk-orb-b,
+  .sk-ambient-grid {
+    animation: none;
+  }
+}
+
+/* Crisp elevated card styling tailored separately for Light & Dark */
+.sk-panel {
+  background-color: var(--sk-surface);
+  border: 1px solid var(--sk-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+html.light .sk-panel {
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 10px 28px -12px rgba(15, 23, 42, 0.09);
+}
+
+html.dark .sk-panel {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 14px 36px -18px rgba(0, 0, 0, 0.55);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: rgba(45, 212, 191, 0.28);
+  border-radius: 999px;
+}
+
+html.light ::-webkit-scrollbar-thumb {
+  background: rgba(13, 148, 136, 0.3);
+  border-radius: 999px;
+}
+
+html.dark ::selection {
+  background: rgba(45, 212, 191, 0.28);
+  color: #f0fdfa;
+}
+
+html.light ::selection {
+  background: rgba(13, 148, 136, 0.18);
+  color: #042f2e;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sk-accent);
+  outline-offset: 2px;
+}
