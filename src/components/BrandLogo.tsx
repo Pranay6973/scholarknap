@@ -1,5 +1,3 @@
-import { useId } from 'react';
-
 interface BrandLogoProps {
   size?: number;
   showText?: boolean;
@@ -9,8 +7,8 @@ interface BrandLogoProps {
 }
 
 /**
- * Official ScholarKnap logo mark matching public/favicon.svg:
- * graduation mortarboard, stacked knapsack satchel body, and verification checkmark.
+ * Official monochrome black-and-white ScholarKnap brand mark matching public/favicon.svg:
+ * geometric mortarboard diamond above stacked 0/1 knapsack packing blocks.
  */
 export function BrandLogo({
   size = 28,
@@ -19,10 +17,10 @@ export function BrandLogo({
   inverted = false,
   className = '',
 }: BrandLogoProps) {
-  const uid = useId().replace(/:/g, '');
-  const bgId = `sk-bg-${uid}`;
-  const foldId = `sk-fold-${uid}`;
   const inkCls = inverted ? 'text-white' : 'text-[var(--ui-ink)]';
+  const tileFill = inverted ? '#ffffff' : 'var(--ui-ink)';
+  const glyphFill = inverted ? '#09090b' : 'var(--ui-bg)';
+  const tileStroke = inverted ? 'rgba(255,255,255,0.25)' : 'var(--ui-border)';
 
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
@@ -35,42 +33,13 @@ export function BrandLogo({
         className="shrink-0"
         aria-hidden="true"
       >
-        <defs>
-          <linearGradient id={bgId} x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0f766e" />
-            <stop offset="55%" stopColor="#0d9488" />
-            <stop offset="100%" stopColor="#0284c7" />
-          </linearGradient>
-          <linearGradient id={foldId} x1="18" y1="18" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" stopOpacity="0.98" />
-            <stop offset="100%" stopColor="#ccfbf1" stopOpacity="0.92" />
-          </linearGradient>
-        </defs>
-        <rect x="4" y="4" width="56" height="56" rx="14" fill={`url(#${bgId})`} />
-        <rect
-          x="4.75"
-          y="4.75"
-          width="54.5"
-          height="54.5"
-          rx="13.25"
-          stroke="rgba(255,255,255,0.22)"
-          strokeWidth="1.5"
-        />
-        <path d="M32 13L50 22.5L32 32L14 22.5L32 13Z" fill={`url(#${foldId})`} />
-        <path
-          d="M20 29.5V40.5C20 44.2 25.4 47.5 32 47.5C38.6 47.5 44 44.2 44 40.5V29.5L32 36L20 29.5Z"
-          fill="#ffffff"
-          fillOpacity="0.94"
-        />
-        <path
-          d="M27.5 39.2L31 42.6L37.5 35.8"
-          stroke="#0f766e"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="49" cy="24" r="2.2" fill="#fde68a" />
-        <path d="M49 26.2V34.5" stroke="#fde68a" strokeWidth="2.2" strokeLinecap="round" />
+        <rect x="4" y="4" width="56" height="56" rx="12" fill={tileFill} stroke={tileStroke} strokeWidth="1.5" />
+        {/* Geometric graduation diamond */}
+        <polygon points="32,14 48,22.5 32,31 16,22.5" fill={glyphFill} />
+        {/* Stacked 0/1 knapsack packing blocks */}
+        <rect x="19" y="34" width="16" height="6.5" rx="1.5" fill={glyphFill} />
+        <rect x="37.5" y="34" width="7.5" height="6.5" rx="1.5" fill={glyphFill} fillOpacity="0.42" />
+        <rect x="19" y="43" width="26" height="6.5" rx="1.5" fill={glyphFill} />
       </svg>
 
       {showText && (
