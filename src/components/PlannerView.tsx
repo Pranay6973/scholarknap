@@ -230,27 +230,25 @@ export function PlannerView({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div className="sm:col-span-2 space-y-1.5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <label htmlFor="pl-major" className="block text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Target Major
-              </div>
-              <GlideSelect
-                ariaLabel="Target major"
-                options={majorOptions}
+              </label>
+              <select
+                id="pl-major"
                 value={profile.majorCip}
-                onChange={(val, opt) =>
+                onChange={(e) => {
+                  const opt = majorOptions.find((m) => m.value === e.target.value);
                   onUpdateProfile({
-                    majorCip: val,
-                    majorName: typeof opt.label === 'string' ? opt.label : profile.majorName,
-                  })
-                }
-                accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-                surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-                highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-                textColor={isDark ? '#f1f5f9' : '#0f172a'}
-                size="sm"
-                radius={10}
-                menuWidth={320}
-              />
+                    majorCip: e.target.value,
+                    majorName: opt?.label ?? profile.majorName,
+                  });
+                }}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-950/90 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-teal-500 transition-colors"
+              >
+                {majorOptions.map((m) => (
+                  <option key={m.value} value={m.value}>{m.label}</option>
+                ))}
+              </select>
             </div>
 
             <div className="space-y-1.5">
@@ -282,22 +280,19 @@ export function PlannerView({
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <label htmlFor="pl-state" className="block text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Home State
-              </div>
-              <GlideSelect
-                ariaLabel="Home state"
-                options={US_STATES.map((s) => ({ value: s, label: s }))}
+              </label>
+              <select
+                id="pl-state"
                 value={profile.homeState}
-                onChange={(val) => onUpdateProfile({ homeState: val })}
-                accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-                surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-                highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-                textColor={isDark ? '#f1f5f9' : '#0f172a'}
-                size="sm"
-                radius={10}
-                menuWidth={140}
-              />
+                onChange={(e) => onUpdateProfile({ homeState: e.target.value })}
+                className="w-full rounded-xl border border-slate-300 dark:border-slate-700/80 bg-white dark:bg-slate-950/90 px-3 py-2 text-sm text-slate-900 dark:text-white outline-none focus:border-teal-500 transition-colors"
+              >
+                {US_STATES.map((s) => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
             </div>
 
             <div className="sm:col-span-2 space-y-1.5">

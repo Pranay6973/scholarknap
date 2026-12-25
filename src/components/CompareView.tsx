@@ -120,10 +120,10 @@ export function CompareView({
             {offers.map((offer) => {
               const isWinner = bestOffer?.id === offer.id && offers.length > 1;
               return (
-                <div key={offer.id} className="w-full max-w-[300px]">
+                <div key={offer.id} className="w-full max-w-[300px] space-y-2">
                   <FlipCard
                     width={292}
-                    height={326}
+                    height={316}
                     radius={20}
                     background={isDark ? 'rgba(10, 16, 28, 0.96)' : '#ffffff'}
                     color={isDark ? '#f1f5f9' : '#0f172a'}
@@ -142,18 +142,6 @@ export function CompareView({
                             >
                               {isWinner ? 'LOWEST DEBT' : offer.plan.source === 'live' ? 'LIVE API' : 'ESTIMATE'}
                             </span>
-                            <button
-                              type="button"
-                              onPointerDown={(e) => e.stopPropagation()}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onRemoveOffer(offer.id);
-                              }}
-                              className="text-slate-400 hover:text-rose-500 transition-colors p-1 -m-0.5 rounded-md cursor-pointer relative z-20"
-                              aria-label={`Remove ${offer.label}`}
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
                           </div>
                           <h3 className="text-base font-bold leading-snug text-slate-900 dark:text-white line-clamp-2">
                             {offer.label}
@@ -239,6 +227,18 @@ export function CompareView({
                       </div>
                     }
                   />
+                  {/* Placed outside FlipCard to avoid nested <button> pointer-capture bugs */}
+                  <div className="flex justify-end px-1">
+                    <button
+                      type="button"
+                      onClick={() => onRemoveOffer(offer.id)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1 text-[11px] font-medium text-stone-600 dark:text-slate-400 hover:border-rose-400 hover:text-rose-500 transition-colors cursor-pointer"
+                      aria-label={`Remove ${offer.label}`}
+                    >
+                      <Trash2 className="w-3 h-3" />
+                      Remove Offer
+                    </button>
+                  </div>
                 </div>
               );
             })}

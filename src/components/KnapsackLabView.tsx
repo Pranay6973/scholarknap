@@ -134,6 +134,26 @@ export function KnapsackLabView({
   const lockedSet = useMemo(() => new Set(lockedIds), [lockedIds]);
   const excludedSet = useMemo(() => new Set(excludedIds), [excludedIds]);
 
+  // Keep excluded items visible in the matrix so users can always re-include them
+  const matrixRows = useMemo(() => {
+    const presentIds = new Set(knapsack.allItems.map((r) => r.item.id));
+    const excludedRows = catalog
+      .filter((item) => excludedSet.has(item.id) && !presentIds.has(item.id))
+      .map((item) => {
+        const totalPotentialValue = Math.round(item.annualAmount * (item.isRecurring ? Math.max(1, profile.graduationYears) : 1));
+        const expectedValue = Math.round(totalPotentialValue * item.winProbability);
+        return {
+          item,
+          totalPotentialValue,
+          expectedValue,
+          evPerHour: item.effortHours > 0 ? Math.round(expectedValue / item.effortHours) : 0,
+          selected: false,
+          locked: false,
+        };
+      });
+    return [...knapsack.allItems, ...excludedRows];
+  }, [knapsack.allItems, catalog, excludedSet, profile.graduationYears]);
+
   function handleAdd(e: FormEvent) {
     e.preventDefault();
     setFormError('');
@@ -705,24 +725,26 @@ export function KnapsackLabView({
 
             {/* Mobile Cards */}
             <div className="md:hidden space-y-3">
-              {knapsack.allItems.map((entry) => {
+              {matrixRows.map((entry) => {
                 const { item, selected, locked, expectedValue, evPerHour } = entry;
                 const isExcluded = excludedSet.has(item.id);
                 const safeHref = isSafeHttpsUrl(item.sourceUrl) ? item.sourceUrl : null;
                 return (
-                  <div key={item.id} className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5">
+                  <div key={item.id} className={`rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-2.5 ${isExcluded ? 'opacity-60' : ''}`}>
                     <div className="flex items-start justify-between gap-2">
                       <div>
                         <span
                           className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-mono font-semibold mb-1 ${
-                            locked
-                              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                              : selected
-                                ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
-                                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                            isExcluded
+                              ? 'bg-stone-200 dark:bg-slate-800 text-stone-500 dark:text-slate-500'
+                              : locked
+                                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
+                                : selected
+                                  ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300'
+                                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                           }`}
                         >
-                          {locked ? 'LOCKED' : selected ? 'PACKED' : 'SKIPPED'}
+                          {isExcluded ? 'EXCLUDED' : locked ? 'LOCKED' : selected ? 'PACKED' : 'SKIPPED'}
                         </span>
                         <div className="font-semibold text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
                           <span>{item.name}</span>
@@ -796,23 +818,25 @@ export function KnapsackLabView({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200/70 dark:divide-slate-800/70">
-                  {knapsack.allItems.map((entry) => {
+                  {matrixRows.map((entry) => {
                     const { item, selected, locked, expectedValue, evPerHour } = entry;
                     const isExcluded = excludedSet.has(item.id);
                     const safeHref = isSafeHttpsUrl(item.sourceUrl) ? item.sourceUrl : null;
                     return (
-                      <tr key={item.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+                      <tr key={item.id} className={`hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors ${isExcluded ? 'opacity-60' : ''}`}>
                         <td className="py-3.5 pr-3">
                           <span
                             className={`inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-mono font-semibold ${
-                              locked
-                                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
-                                : selected
-                                  ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30'
-                                  : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                              isExcluded
+                                ? 'bg-stone-200/80 dark:bg-slate-800 text-stone-500 dark:text-slate-500'
+                                : locked
+                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                                  : selected
+                                    ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30'
+                                    : 'bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
                             }`}
                           >
-                            {locked ? 'LOCKED' : selected ? 'PACKED' : 'SKIPPED'}
+                            {isExcluded ? 'EXCLUDED' : locked ? 'LOCKED' : selected ? 'PACKED' : 'SKIPPED'}
                           </span>
                         </td>
                         <td className="py-3.5 pr-4">

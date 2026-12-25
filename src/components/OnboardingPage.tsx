@@ -220,22 +220,19 @@ export function OnboardingPage({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <div className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <label htmlFor="ob-state" className="block text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                         Home State
-                      </div>
-                      <GlideSelect
-                        ariaLabel="Home state"
-                        options={US_STATES.map((s) => ({ value: s, label: s }))}
+                      </label>
+                      <select
+                        id="ob-state"
                         value={homeState}
-                        onChange={setHomeState}
-                        accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-                        surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-                        highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-                        textColor={isDark ? '#f1f5f9' : '#0f172a'}
-                        size="md"
-                        radius={10}
-                        menuWidth={160}
-                      />
+                        onChange={(e) => setHomeState(e.target.value)}
+                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-teal-500 transition-colors"
+                      >
+                        {US_STATES.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
                     </div>
 
                     <div className="space-y-1.5">
@@ -355,22 +352,22 @@ export function OnboardingPage({
                       ) : majorError ? (
                         <div className="text-xs text-rose-600 dark:text-rose-300">{majorError}</div>
                       ) : (
-                        <GlideSelect
-                          ariaLabel="Target major"
-                          options={majors.slice(0, 80).map((m) => ({ value: m.cip_code, label: m.name }))}
+                        <select
+                          aria-label="Target major"
                           value={selectedMajorCip}
-                          onChange={(val, opt) => {
-                            setSelectedMajorCip(val);
-                            setSelectedMajorName(typeof opt.label === 'string' ? opt.label : '');
+                          onChange={(e) => {
+                            const found = majors.find((m) => m.cip_code === e.target.value);
+                            setSelectedMajorCip(e.target.value);
+                            setSelectedMajorName(found?.name ?? '');
                           }}
-                          accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-                          surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-                          highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-                          textColor={isDark ? '#f1f5f9' : '#0f172a'}
-                          size="md"
-                          radius={10}
-                          menuWidth={360}
-                        />
+                          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-teal-500 transition-colors"
+                        >
+                          {majors.slice(0, 120).map((m) => (
+                            <option key={m.cip_code} value={m.cip_code}>
+                              {m.name}
+                            </option>
+                          ))}
+                        </select>
                       )}
                     </div>
                   )}
