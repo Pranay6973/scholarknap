@@ -607,16 +607,24 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                         </span>
                         <span className="text-sky-400">LIVE SPEC</span>
                       </div>
-                      <div className="p-4 font-mono text-[11.5px] leading-6 space-y-1 min-h-[152px] flex flex-col justify-center">
-                        {preview.lines.map((line, i) => (
-                          <div
-                            key={line}
-                            className={i === preview.lines.length - 1 ? 'text-emerald-400 font-medium' : 'text-zinc-200'}
-                          >
-                            {line}
-                          </div>
-                        ))}
-                      </div>
+                      {preview.id === 'planner' ? (
+                        <img
+                          src="/live-spec.jpg"
+                          alt="Live Spec: GET /v1/colleges?search=..., GET /v1/colleges/{unit_id}/majors, POST /v1/plan { fill_defaults: true } — grants preserved, signed URL returned"
+                          className="block w-full h-auto object-cover"
+                        />
+                      ) : (
+                        <div className="p-4 font-mono text-[11.5px] leading-6 space-y-1 min-h-[152px] flex flex-col justify-center">
+                          {preview.lines.map((line, i) => (
+                            <div
+                              key={line}
+                              className={i === preview.lines.length - 1 ? 'text-emerald-400 font-medium' : 'text-zinc-200'}
+                            >
+                              {line}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--ui-border)] pt-3">
