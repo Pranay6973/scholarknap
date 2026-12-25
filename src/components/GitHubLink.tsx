@@ -38,7 +38,7 @@ export function GitHubLink({ variant = 'icon' }: GitHubLinkProps) {
       title="View ScholarKnap on GitHub"
       className="ui-btn ui-dashed inline-flex h-9 w-9 shrink-0 items-center justify-center bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:border-[var(--ui-ink)] hover:bg-[var(--ui-surface-2)]"
     >
-      <GitHubIcon className="h-4 w-4" />
+      <GitHubIcon className="h-5 w-5" />
     </a>
   );
 }
