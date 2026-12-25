@@ -128,7 +128,7 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
         </div>
 
         <div className="mt-4 flex flex-col justify-between gap-2 font-mono text-[11px] text-[var(--ui-faint)] sm:flex-row">
-          <span>ScholarKnap · Built for Cosmo Hacks 2026 · MIT</span>
+          <span>Built and engineered by Pranay Gupta · Cosmo Hacks 2026 · MIT</span>
           <span>Live Data: plan.gradbuddy.io · Zero Mock Data · Local-First</span>
         </div>
       </div>
