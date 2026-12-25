@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="sk-bg" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="55%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+    <linearGradient id="sk-fold" x1="18" y1="18" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#ccfbf1" stop-opacity="0.92"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#sk-bg)"/>
+  <path d="M32 13L50 22.5L32 32L14 22.5L32 13Z" fill="url(#sk-fold)"/>
+  <path d="M20 29.5V40.5C20 44.2 25.4 47.5 32 47.5C38.6 47.5 44 44.2 44 40.5V29.5L32 36L20 29.5Z" fill="#ffffff" fill-opacity="0.92"/>
+  <path d="M27.5 39.2L31 42.6L37.5 35.8" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="49" cy="24" r="2.2" fill="#fde68a"/>
+  <path d="M49 26.2V34.5" stroke="#fde68a" stroke-width="2.2" stroke-linecap="round"/>
+</svg>
