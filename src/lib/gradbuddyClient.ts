@@ -1,4 +1,4 @@
-import { isSafeHttpsUrl } from '@/lib/format';
+import { isSafeHttpsUrl, sanitizeSingleLine } from '@/lib/format';
 import {
   CollegeItemSchema,
   GradBuddyHealthSchema,
@@ -38,12 +38,16 @@ async function fetchJsonWithTimeout(url: string, init?: RequestInit): Promise<un
       try {
         const errBody = (await res.json()) as { error?: string };
         if (typeof errBody?.error === 'string') {
-          detail = errBody.error;
+          detail = sanitizeSingleLine(errBody.error, 200);
         }
       } catch {
         // Ignore parse failures
       }
       throw new Error(detail);
+    }
+    const ct = res.headers.get('content-type') ?? '';
+    if (!ct.toLowerCase().includes('application/json')) {
+      throw new Error('Unexpected non-JSON response from GradBuddy API');
     }
     return await res.json();
   } finally {
@@ -137,7 +141,23 @@ function asString(v: unknown, fallback = ''): string {
   return typeof v === 'string' ? v : fallback;
 }
 
-function parsePlanResponse(raw: Record<string, unknown>, profile: StudentProfile): GradBuddyPlanResult {
+const PlanTopLevelSchema = z.object({
+  version: z.string().optional(),
+  engine: z.string().optional(),
+  person: z.record(z.string(), z.unknown()).optional(),
+  context: z.record(z.string(), z.unknown()).optional(),
+  defaults: z.record(z.string(), z.unknown()).optional(),
+  headline: z.record(z.string(), z.unknown()).optional(),
+  explanation: z.record(z.string(), z.unknown()).optional(),
+  payment_limit: z.record(z.string(), z.unknown()).optional(),
+  link: z.record(z.string(), z.unknown()).optional(),
+  model: z.record(z.string(), z.unknown()).optional(),
+  minimum: z.record(z.string(), z.unknown()).optional(),
+  lowest_fixed_payment: z.record(z.string(), z.unknown()).optional(),
+});
+
+function parsePlanResponse(rawUnknown: unknown, profile: StudentProfile): GradBuddyPlanResult {
+  const raw = PlanTopLevelSchema.parse(rawUnknown);
   const person = (raw.person as Record<string, unknown>) ?? {};
   const context = (raw.context as Record<string, unknown>) ?? {};
   const defaults = (raw.defaults as Record<string, unknown>) ?? {};

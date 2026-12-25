@@ -19,16 +19,22 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   componentDidCatch(error: Error, info: ErrorInfo) {
-    console.error('ScholarKnap boundary caught:', error, info.componentStack);
+    if (import.meta.env.DEV) {
+      console.error('ScholarKnap boundary caught:', error, info.componentStack);
+    }
   }
 
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#05080f] text-slate-900 dark:text-slate-100 flex items-center justify-center p-6">
+        <div className="min-h-screen bg-stone-50 dark:bg-[#080b10] text-slate-900 dark:text-slate-100 flex items-center justify-center p-6">
           <SpotlightCard className="max-w-lg w-full p-8 rounded-2xl text-center">
             <h1 className="text-2xl font-bold mb-2">Something hit a snag</h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">{this.state.message}</p>
+            <p className="text-slate-500 dark:text-slate-400 text-sm mb-6">
+              {import.meta.env.DEV
+                ? this.state.message
+                : 'An unexpected error interrupted this view. Click below to recover safely.'}
+            </p>
             <SpecularButton
               size="sm"
               tint="#14b8a6"

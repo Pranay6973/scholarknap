@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 interface BrandLogoProps {
   size?: number;
   showText?: boolean;
@@ -15,6 +17,9 @@ export function BrandLogo({
   subtitle,
   className = '',
 }: BrandLogoProps) {
+  const uid = useId().replace(/:/g, '');
+  const bgId = `sk-bg-${uid}`;
+  const capId = `sk-cap-${uid}`;
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <svg
@@ -27,17 +32,17 @@ export function BrandLogo({
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="sk-logo-bg" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+          <linearGradient id={bgId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#0f766e" />
             <stop offset="52%" stopColor="#0d9488" />
             <stop offset="100%" stopColor="#0284c7" />
           </linearGradient>
-          <linearGradient id="sk-logo-cap" x1="14" y1="14" x2="50" y2="32" gradientUnits="userSpaceOnUse">
+          <linearGradient id={capId} x1="14" y1="14" x2="50" y2="32" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stopColor="#ffffff" />
             <stop offset="100%" stopColor="#ccfbf1" />
           </linearGradient>
         </defs>
-        <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#sk-logo-bg)" />
+        <rect x="4" y="4" width="56" height="56" rx="16" fill={`url(#${bgId})`} />
         <rect
           x="4.75"
           y="4.75"
@@ -47,7 +52,7 @@ export function BrandLogo({
           stroke="rgba(255,255,255,0.28)"
           strokeWidth="1.5"
         />
-        <path d="M32 13L50 22.5L32 32L14 22.5L32 13Z" fill="url(#sk-logo-cap)" />
+        <path d="M32 13L50 22.5L32 32L14 22.5L32 13Z" fill={`url(#${capId})`} />
         <path
           d="M20 29.5V40.5C20 44.2 25.4 47.5 32 47.5C38.6 47.5 44 44.2 44 40.5V29.5L32 36L20 29.5Z"
           fill="#ffffff"

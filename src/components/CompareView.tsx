@@ -144,11 +144,12 @@ export function CompareView({
                             </span>
                             <button
                               type="button"
+                              onPointerDown={(e) => e.stopPropagation()}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 onRemoveOffer(offer.id);
                               }}
-                              className="text-slate-400 hover:text-rose-500 transition-colors p-0.5 cursor-pointer"
+                              className="text-slate-400 hover:text-rose-500 transition-colors p-1 -m-0.5 rounded-md cursor-pointer relative z-20"
                               aria-label={`Remove ${offer.label}`}
                             >
                               <Trash2 className="w-3.5 h-3.5" />

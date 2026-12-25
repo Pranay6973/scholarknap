@@ -10,7 +10,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { ExternalLink, Lock, Plus, Sparkles, Trash2, Unlock, Upload } from 'lucide-react';
+import { Calendar, Code2, ExternalLink, Lock, Plus, Sparkles, Trash2, Unlock, Upload } from 'lucide-react';
 import ActivityRibbon from '@/components/reactbits/ActivityRibbon';
 import BorderGlow from '@/components/reactbits/BorderGlow';
 import ElasticSlider from '@/components/reactbits/ElasticSlider';
@@ -19,7 +19,8 @@ import RubberSegment from '@/components/reactbits/RubberSegment';
 import SpotlightCard from '@/components/reactbits/SpotlightCard';
 import SpringCheck from '@/components/reactbits/SpringCheck';
 import SquishSwitch from '@/components/reactbits/SquishSwitch';
-import { formatCurrency, isSafeHttpsUrl, sanitizeSingleLine } from '@/lib/format';
+import { downloadTextFile, formatCurrency, isSafeHttpsUrl, neutralizeCsvFormula, sanitizeSingleLine } from '@/lib/format';
+import { generateScholarshipCalendarIcs } from '@/lib/icsExport';
 import { computeMarginalHourValue, computeParetoFrontier } from '@/lib/knapsack';
 import { useTheme } from '@/lib/theme';
 import type { KnapsackResult, ScholarshipItem, StudentProfile } from '@/types/gradbuddy';
@@ -84,6 +85,7 @@ export function KnapsackLabView({
   const [deadlineWindow, setDeadlineWindow] = useState('');
   const [sourceUrl, setSourceUrl] = useState('');
   const [formError, setFormError] = useState('');
+  const [showMath, setShowMath] = useState(false);
 
   const pareto = useMemo(
     () =>
@@ -184,10 +186,39 @@ export function KnapsackLabView({
     setFormError('');
   }
 
+  function parseCsvRow(line: string): string[] {
+    const out: string[] = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else {
+          inQuotes = !inQuotes;
+        }
+      } else if (ch === ',' && !inQuotes) {
+        out.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
   function handleCsvFile(file: File | undefined) {
     if (!file) return;
     if (file.size > 512_000) {
       setFormError('CSV file must be under 500 KB.');
+      return;
+    }
+    const remainingCapacity = Math.max(0, 200 - catalog.length);
+    if (remainingCapacity === 0) {
+      setFormError('Maximum 200 scholarships reached.');
       return;
     }
     const reader = new FileReader();
@@ -195,25 +226,25 @@ export function KnapsackLabView({
       const text = typeof reader.result === 'string' ? reader.result : '';
       const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const parsed: ScholarshipItem[] = [];
-      for (const line of lines.slice(0, 100)) {
-        // Expected columns: name,amount,hours,win_pct,recurring(true/false),provider,deadline,url
-        const cols = line.split(',').map((c) => c.trim());
-        if (cols[0]?.toLowerCase() === 'name') continue; // skip header
+      for (const line of lines.slice(0, Math.min(100, remainingCapacity + 1))) {
+        const cols = parseCsvRow(line);
+        if (cols[0]?.toLowerCase() === 'name') continue;
+        const cleanTitle = neutralizeCsvFormula(sanitizeSingleLine(cols[0] ?? '', 100));
         const amt = Number(cols[1]);
         const hrs = Number(cols[2]);
         const winPct = Number(cols[3]);
-        if (!cols[0] || !Number.isFinite(amt) || amt <= 0 || !Number.isFinite(hrs) || hrs <= 0) continue;
+        if (cleanTitle.length < 2 || !Number.isFinite(amt) || amt <= 0 || amt > 200_000 || !Number.isFinite(hrs) || hrs < 0.5 || hrs > 100) continue;
         const safeUrl = cols[7] && isSafeHttpsUrl(cols[7]) ? cols[7] : '';
         parsed.push({
           id: createItemId(),
-          name: sanitizeSingleLine(cols[0], 100),
-          provider: sanitizeSingleLine(cols[5] || 'CSV Import', 80),
+          name: cleanTitle,
+          provider: neutralizeCsvFormula(sanitizeSingleLine(cols[5] || 'CSV Import', 80)),
           category: 'Community',
           annualAmount: Math.round(amt),
           isRecurring: cols[4]?.toLowerCase() === 'true',
           effortHours: Math.max(0.5, Math.min(100, Math.round(hrs * 2) / 2)),
           winProbability: Math.max(0.01, Math.min(1, Number.isFinite(winPct) ? winPct / 100 : 0.3)),
-          deadlineWindow: sanitizeSingleLine(cols[6] || 'Imported', 40),
+          deadlineWindow: neutralizeCsvFormula(sanitizeSingleLine(cols[6] || 'Imported', 40)),
           tags: [profile.division === 'high-school' ? 'high-school' : 'college'],
           sourceUrl: safeUrl,
           tip: '',
@@ -330,7 +361,7 @@ export function KnapsackLabView({
       </BorderGlow>
 
       {/* Add Real Scholarship Form */}
-      <SpotlightCard theme={theme} className="sk-panel rounded-2xl p-6 space-y-5">
+      <SpotlightCard theme={theme} className="sk-panel rounded-2xl p-6 space-y-5 !overflow-visible">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -629,9 +660,48 @@ export function KnapsackLabView({
 
           {/* Matrix Table */}
           <SpotlightCard theme={theme} className="sk-panel rounded-2xl p-5 sm:p-6">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
-              Your Scholarship Matrix
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                Your Scholarship Matrix
+              </h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowMath((v) => !v)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-mono text-stone-700 dark:text-slate-300 hover:border-teal-500/60 transition-colors cursor-pointer"
+                >
+                  <Code2 className="w-3.5 h-3.5 text-teal-600 dark:text-emerald-400" />
+                  {showMath ? 'Hide DP Math' : 'Inspect DP Math'}
+                </button>
+                {knapsack.selectedItems.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const ics = generateScholarshipCalendarIcs(knapsack.selectedItems);
+                      downloadTextFile('scholarknap-deadlines.ics', ics);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 dark:bg-emerald-500 text-white dark:text-slate-950 font-semibold text-xs px-3 py-1.5 hover:bg-teal-600 dark:hover:bg-emerald-400 transition-colors cursor-pointer"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    Export Deadlines (.ics)
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {showMath && (
+              <div className="mb-5 rounded-xl border border-dashed border-teal-600/35 dark:border-emerald-400/30 bg-teal-50/50 dark:bg-emerald-950/25 p-4 text-xs font-mono space-y-1.5 text-stone-700 dark:text-slate-300">
+                <div className="text-teal-800 dark:text-emerald-300 font-semibold">
+                  Exact 0/1 Knapsack Recurrence (0.5h integer weights)
+                </div>
+                <div>dp[i][w] = max(dp[i-1][w], dp[i-1][w - 2·h_i] + U(award_i, p_i, mode))</div>
+                <div>
+                  Risk Mode: <span className="text-stone-900 dark:text-white">{profile.riskMode}</span> ·
+                  Utility: {profile.riskMode === 'conservative' ? 'potential × p^1.45' : profile.riskMode === 'upside' ? 'potential × p^0.72' : 'potential × p'} ·
+                  States Evaluated: <span className="text-teal-700 dark:text-emerald-300">{knapsack.solverCellsEvaluated.toLocaleString()}</span>
+                </div>
+              </div>
+            )}
 
             {/* Mobile Cards */}
             <div className="md:hidden space-y-3">

@@ -200,16 +200,13 @@ export function AuthPage({ initialMode, onAuthenticated, onBack }: AuthPageProps
 
                   <SpecularButton
                     size="md"
+                    type="submit"
                     tint={isDark ? '#14b8a6' : '#0d9488'}
                     tintOpacity={isDark ? 0.36 : 0.96}
                     textColor="#ffffff"
                     radius={12}
                     disabled={submitting}
                     className="w-full"
-                    onClick={() => {
-                      const form = document.querySelector('form');
-                      form?.requestSubmit();
-                    }}
                   >
                     <Lock className="w-4 h-4" />
                     {submitting

@@ -39,7 +39,9 @@ export function isSafeHttpsUrl(raw: string | null | undefined, allowedHosts?: st
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== 'https:') return false;
+    if (parsed.username !== '' || parsed.password !== '') return false;
     if (allowedHosts && allowedHosts.length > 0) {
+      if (parsed.port !== '' && parsed.port !== '443') return false;
       return allowedHosts.includes(parsed.hostname.toLowerCase());
     }
     return true;
@@ -54,6 +56,22 @@ export function sanitizeSingleLine(input: string, maxLen = 120): string {
 
 export function sanitizeMultiLine(input: string, maxLen = 1200): string {
   return input.replace(/\0/g, '').replace(/\r\n/g, '\n').trim().slice(0, maxLen);
+}
+
+/**
+ * Defends against spreadsheet CSV formula injection (=, +, -, @, tab, CR)
+ * when importing untrusted scholarship sheets or exporting CSV data.
+ */
+export function neutralizeCsvFormula(raw: string): string {
+  const trimmed = raw.replace(/\0/g, '').trim();
+  if (/^[=+\-@\t\r]/.test(trimmed)) {
+    return `'${trimmed}`;
+  }
+  return trimmed;
+}
+
+export function isSafeRecordKey(key: string): boolean {
+  return key !== '__proto__' && key !== 'constructor' && key !== 'prototype';
 }
 
 export function downloadTextFile(filename: string, content: string): void {

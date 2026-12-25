@@ -170,7 +170,7 @@ export function PlannerView({
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
       {/* Left Configuration Rail */}
       <div className="xl:col-span-5 space-y-5">
-        <SpotlightCard theme={theme} className="sk-panel rounded-2xl p-5 sm:p-6 space-y-5" spotlightColor={isDark ? 'rgba(45, 212, 191, 0.14)' : 'rgba(13, 148, 136, 0.12)'}>
+        <SpotlightCard theme={theme} className="sk-panel rounded-2xl p-5 sm:p-6 space-y-5 !overflow-visible" spotlightColor={isDark ? 'rgba(45, 212, 191, 0.14)' : 'rgba(13, 148, 136, 0.12)'}>
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
               <Building2 className="w-4 h-4 text-teal-600 dark:text-teal-300" />
@@ -210,7 +210,8 @@ export function PlannerView({
                   <button
                     key={c.unit_id}
                     type="button"
-                    onMouseDown={() => {
+                    onMouseDown={(e) => {
+                      e.preventDefault();
                       onSelectCollege(c);
                       setCollegeQuery('');
                       setSearchFocused(false);
@@ -697,7 +698,7 @@ export function PlannerView({
             )}
 
             {safeSignedUrl && (
-              <div className="overflow-x-auto py-1 flex justify-start sm:justify-center">
+              <div className="overflow-x-auto py-1 flex flex-col items-center gap-3">
                 <TearTicket
                   width={520}
                   height={134}
@@ -710,18 +711,13 @@ export function PlannerView({
                   borderColor={isDark ? 'rgba(45,212,191,0.35)' : 'rgba(13,148,136,0.35)'}
                   ariaLabel="Signed GradBuddy plan verification ticket"
                   stub={
-                    <div className="h-full flex flex-col items-center justify-center p-3 text-center gap-2">
+                    <div className="h-full flex flex-col items-center justify-center p-3 text-center gap-1.5">
                       <span className="text-[10px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-300">
                         Verified Plan
                       </span>
-                      <a
-                        href={safeSignedUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 dark:bg-teal-400 text-white dark:text-slate-950 font-semibold text-xs px-3 py-1.5 hover:bg-teal-500 transition-colors"
-                      >
-                        Open Plan <ExternalLink className="w-3 h-3" />
-                      </a>
+                      <span className="text-[10px] text-slate-600 dark:text-slate-300 font-mono">
+                        SHA-Signed
+                      </span>
                     </div>
                   }
                 >
@@ -735,6 +731,14 @@ export function PlannerView({
                     </div>
                   </div>
                 </TearTicket>
+                <a
+                  href={safeSignedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full bg-teal-700 dark:bg-emerald-500 text-white dark:text-slate-950 font-semibold text-xs px-5 py-2 hover:bg-teal-600 dark:hover:bg-emerald-400 transition-colors shadow-sm"
+                >
+                  Open Verified Plan on GradBuddy <ExternalLink className="w-3.5 h-3.5" />
+                </a>
               </div>
             )}
           </>

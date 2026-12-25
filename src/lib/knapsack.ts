@@ -58,12 +58,14 @@ export function solveScholarshipKnapsack(options: KnapsackOptions): KnapsackResu
   const excludedSet = new Set(excludedIds);
   const tagSet = new Set(activeTags);
 
-  const eligible = items.filter((item) => {
-    if (excludedSet.has(item.id)) return false;
-    if (lockedSet.has(item.id)) return true;
-    if (tagSet.size === 0) return true;
-    return item.tags.some((t) => tagSet.has(t));
-  });
+  const eligible = items
+    .filter((item) => {
+      if (excludedSet.has(item.id)) return false;
+      if (lockedSet.has(item.id)) return true;
+      if (tagSet.size === 0) return true;
+      return item.tags.some((t) => tagSet.has(t));
+    })
+    .slice(0, 200); // Hard upper cap guards against oversized DP memory allocation
 
   const scored: KnapsackItemResult[] = eligible.map((item) => {
     const s = scoreForMode(item, degreeYears, riskMode);

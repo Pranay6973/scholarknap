@@ -65,25 +65,29 @@ export function AppealCommunityView({
   );
 
   const shareUrl = useMemo(() => {
-    const hash = encodeShareHash({
-      v: 1,
-      div: profile.division,
-      cid: profile.collegeId,
-      cname: profile.collegeName,
-      cstate: profile.collegeState,
-      cip: profile.majorCip,
-      mname: profile.majorName,
-      deg: profile.degreeType,
-      hs: profile.homeState,
-      hou: profile.housing,
-      yrs: profile.graduationYears,
-      hb: profile.hoursBudget,
-      t22: profile.transferTwoPlusTwo,
-      tags: profile.eligibilityTags,
-      rm: profile.riskMode,
-      ...(includeIncomeInShare ? { inc: profile.familyIncome } : {}),
-    });
-    return `${window.location.origin}${window.location.pathname}${hash}`;
+    try {
+      const hash = encodeShareHash({
+        v: 1,
+        div: profile.division,
+        cid: /^\d{1,12}$/.test(profile.collegeId) ? profile.collegeId : '228778',
+        cname: profile.collegeName.slice(0, 120),
+        cstate: profile.collegeState.slice(0, 2),
+        cip: profile.majorCip.slice(0, 10),
+        mname: profile.majorName.slice(0, 100),
+        deg: profile.degreeType,
+        hs: profile.homeState.slice(0, 2),
+        hou: profile.housing,
+        yrs: Math.max(1, Math.min(6, Math.round(profile.graduationYears))),
+        hb: Math.max(0, Math.min(80, profile.hoursBudget)),
+        t22: profile.transferTwoPlusTwo,
+        tags: profile.eligibilityTags.slice(0, 8),
+        rm: profile.riskMode,
+        ...(includeIncomeInShare ? { inc: Math.max(0, Math.min(2_000_000, profile.familyIncome)) } : {}),
+      });
+      return `${window.location.origin}${window.location.pathname}${hash}`;
+    } catch {
+      return `${window.location.origin}${window.location.pathname}`;
+    }
   }, [profile, includeIncomeInShare]);
 
   async function copyText(text: string, label: string, actionType: 'appeal' | 'share') {

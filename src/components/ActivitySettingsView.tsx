@@ -1,8 +1,8 @@
-import { Activity, Download, LogOut, Trash2, User } from 'lucide-react';
+import { Activity, Download, LogOut, ShieldCheck, Trash2, User } from 'lucide-react';
 import HoldButton from '@/components/reactbits/HoldButton';
 import SpecularButton from '@/components/reactbits/SpecularButton';
 import SpotlightCard from '@/components/reactbits/SpotlightCard';
-import type { AuthSession, UserWorkspace } from '@/lib/auth';
+import { getWorkspaceStorageBytes, PBKDF2_ITERATIONS, type AuthSession, type UserWorkspace } from '@/lib/auth';
 import { downloadTextFile } from '@/lib/format';
 import { useTheme } from '@/lib/theme';
 
@@ -29,13 +29,17 @@ export function ActivitySettingsView({
 
   function exportBackup() {
     const safe = {
+      schemaVersion: 2,
       exportedAt: new Date().toISOString(),
+      notice: 'Plaintext JSON backup (excludes password hash/salt). Store securely.',
       account: { fullName: session.fullName, email: session.email },
       workspace,
     };
     downloadTextFile('scholarknap-backup.json', JSON.stringify(safe, null, 2));
-    onNotify('Backup downloaded', 'Saved scholarknap-backup.json to your device.');
+    onNotify('Backup downloaded', 'Saved scholarknap-backup.json (excludes credentials).');
   }
+
+  const storageKb = (getWorkspaceStorageBytes(session.userId) / 1024).toFixed(1);
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
@@ -139,6 +143,34 @@ export function ActivitySettingsView({
               Sign Out
             </button>
           </div>
+        </SpotlightCard>
+
+        <SpotlightCard theme={theme} className="sk-panel rounded-2xl p-6 space-y-3">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-teal-600 dark:text-emerald-400">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Local Security &amp; Data Audit
+          </div>
+          <div className="space-y-1.5 text-xs">
+            <div className="flex justify-between gap-2 py-1.5 border-b border-dashed border-stone-200 dark:border-slate-800">
+              <span className="text-stone-500 dark:text-slate-400">Password KDF</span>
+              <span className="font-mono text-stone-900 dark:text-slate-100">PBKDF2-SHA256 ({PBKDF2_ITERATIONS.toLocaleString()} iter.)</span>
+            </div>
+            <div className="flex justify-between gap-2 py-1.5 border-b border-dashed border-stone-200 dark:border-slate-800">
+              <span className="text-stone-500 dark:text-slate-400">Workspace Storage</span>
+              <span className="font-mono text-stone-900 dark:text-slate-100 tabular-nums">{storageKb} KB local</span>
+            </div>
+            <div className="flex justify-between gap-2 py-1.5 border-b border-dashed border-stone-200 dark:border-slate-800">
+              <span className="text-stone-500 dark:text-slate-400">Credential Exposure</span>
+              <span className="font-mono text-emerald-700 dark:text-emerald-400">0 hashes/salts exported</span>
+            </div>
+            <div className="flex justify-between gap-2 py-1.5">
+              <span className="text-stone-500 dark:text-slate-400">Central Admin DB</span>
+              <span className="font-mono text-stone-900 dark:text-slate-100">None (by design)</span>
+            </div>
+          </div>
+          <p className="text-[11px] text-stone-500 dark:text-slate-400 leading-relaxed">
+            No centralized admin route exists — eliminating server-side breach and privilege-escalation risk while keeping student financial records strictly on your device.
+          </p>
         </SpotlightCard>
 
         <SpotlightCard theme={theme} className="sk-panel rounded-2xl p-6 space-y-4">

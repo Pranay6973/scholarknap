@@ -228,6 +228,7 @@ export default function App() {
     setWorkspace(createEmptyWorkspace());
     setPlan(null);
     setPlanError(null);
+    setMajors([]);
     setPublicView('landing');
   }, []);
 
@@ -703,6 +704,8 @@ export default function App() {
                 setSession(null);
                 setWorkspace(createEmptyWorkspace());
                 setPlan(null);
+                setPlanError(null);
+                setMajors([]);
                 setPublicView('landing');
               }}
               onNotify={notify}

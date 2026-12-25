@@ -183,6 +183,7 @@ export function OnboardingPage({
             borderRadius={24}
             colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
             fillOpacity={isDark ? 0.18 : 0.05}
+            className="!overflow-visible"
           >
             <div className="p-6 sm:p-8 space-y-6">
               {step === 1 && (
