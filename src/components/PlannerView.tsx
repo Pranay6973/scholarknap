@@ -19,7 +19,6 @@ import LatticeLoader from '@/components/reactbits/LatticeLoader';
 import SloshGauge from '@/components/reactbits/SloshGauge';
 import SpotlightCard from '@/components/reactbits/SpotlightCard';
 import SquishSwitch from '@/components/reactbits/SquishSwitch';
-import TearTicket from '@/components/reactbits/TearTicket';
 import { US_STATES } from '@/data/constants';
 import { formatCurrency, formatMonthsToYears, isSafeHttpsUrl } from '@/lib/format';
 import { searchColleges } from '@/lib/gradbuddyClient';
@@ -697,47 +696,41 @@ export function PlannerView({
             )}
 
             {safeSignedUrl && (
-              <div className="overflow-x-auto py-1 flex flex-col items-center gap-3">
-                <TearTicket
-                  width={520}
-                  height={134}
-                  stubSize={150}
-                  radius={18}
-                  background={isDark ? '#0c1526' : '#f8fafc'}
-                  stubBackground={isDark ? '#0f2729' : '#ccfbf1'}
-                  color={isDark ? '#f1f5f9' : '#0f172a'}
-                  border
-                  borderColor={isDark ? 'rgba(45,212,191,0.35)' : 'rgba(13,148,136,0.35)'}
-                  ariaLabel="Signed GradBuddy plan verification ticket"
-                  stub={
-                    <div className="h-full flex flex-col items-center justify-center p-3 text-center gap-1.5">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-300">
-                        Verified Plan
+              <div className="sk-panel p-5 sm:p-6 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-dashed border-[var(--ui-border)] pb-4">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-wider">
+                      <span className="inline-flex items-center gap-1.5 border border-emerald-500/45 bg-emerald-500/12 px-2.5 py-0.5 text-emerald-600 dark:text-emerald-400">
+                        <ShieldCheck className="h-3.5 w-3.5" />
+                        Verified · SHA-Signed
                       </span>
-                      <span className="text-[10px] text-slate-600 dark:text-slate-300 font-mono">
-                        SHA-Signed
+                      <span className="border border-[var(--ui-border)] bg-[var(--ui-bg)] px-2 py-0.5 text-[var(--ui-muted)]">
+                        IPEDS #{plan.collegeId}
                       </span>
                     </div>
-                  }
-                >
-                  <div className="h-full flex flex-col justify-center px-5 gap-1">
-                    <div className="text-[10px] font-mono uppercase tracking-widest text-teal-700 dark:text-teal-300">
+                    <h3 className="font-mono text-base sm:text-lg font-semibold text-[var(--ui-ink)] leading-snug break-words">
                       Cryptographically Signed GradBuddy Plan
-                    </div>
-                    <div className="text-base font-bold text-slate-900 dark:text-white truncate">{plan.collegeName}</div>
-                    <div className="text-xs text-slate-600 dark:text-slate-400">
-                      {plan.majorName} · Family income excluded from signed link.
-                    </div>
+                    </h3>
+                    <p className="font-mono text-xs text-[var(--ui-muted)] break-words">
+                      {plan.collegeName} · {plan.majorName} · {formatCurrency(netBorrowedAfterStack)} net borrowed
+                    </p>
                   </div>
-                </TearTicket>
-                <a
-                  href={safeSignedUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-teal-700 dark:bg-emerald-500 text-white dark:text-slate-950 font-semibold text-xs px-5 py-2 hover:bg-teal-600 dark:hover:bg-emerald-400 transition-colors shadow-sm"
-                >
-                  Open Verified Plan on GradBuddy <ExternalLink className="w-3.5 h-3.5" />
-                </a>
+                </div>
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <p className="text-xs text-[var(--ui-muted)] leading-relaxed">
+                    Opens your exact live calculation on <code className="font-mono text-[var(--ui-ink)]">gradbuddy.io</code>. Your private household income is excluded from the signed link.
+                  </p>
+                  <a
+                    href={safeSignedUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ui-btn inline-flex items-center justify-center gap-2 rounded-[2px] bg-[var(--ui-btn-bg)] hover:bg-[var(--ui-btn-hover)] text-[var(--ui-btn-fg)] font-mono text-xs font-semibold px-5 py-2.5 shrink-0"
+                  >
+                    <span>Open Verified Plan</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
               </div>
             )}
           </>
