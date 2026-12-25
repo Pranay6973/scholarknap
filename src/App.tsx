@@ -25,6 +25,7 @@ import { KnapsackLabView } from '@/components/KnapsackLabView';
 import { LandingPage } from '@/components/LandingPage';
 import { OnboardingPage } from '@/components/OnboardingPage';
 import { PlannerView } from '@/components/PlannerView';
+import { SharedPlanView } from '@/components/SharedPlanView';
 import { SiteFooter } from '@/components/SiteFooter';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import {
@@ -48,6 +49,7 @@ import {
   loadMajorsForCollege,
 } from '@/lib/gradbuddyClient';
 import { computeTransferSavings, solveScholarshipKnapsack } from '@/lib/knapsack';
+import { decodeShareHash, type SharePayload } from '@/lib/shareState';
 import { useTheme } from '@/lib/theme';
 import type {
   ActivityEntry,
@@ -78,11 +80,25 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('planner');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
+  const [sharedPlanView, setSharedPlanView] = useState<SharePayload | null>(() =>
+    decodeShareHash(window.location.hash)
+  );
+  const [pendingSharedPlan, setPendingSharedPlan] = useState<SharePayload | null>(null);
+
+  // Listen for #plan= share links pasted or changed in the browser URL bar
+  useEffect(() => {
+    const onHashChange = () => {
+      const decoded = decodeShareHash(window.location.hash);
+      if (decoded) setSharedPlanView(decoded);
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   // Reset scroll cleanly whenever transitioning between top-level views or tabs
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [publicView, activeTab, session?.userId, session?.onboardingComplete]);
+  }, [publicView, activeTab, session?.userId, session?.onboardingComplete, sharedPlanView]);
 
   const [workspace, setWorkspace] = useState<UserWorkspace>(() => {
     const active = getActiveSession();
@@ -238,15 +254,119 @@ export default function App() {
     }
   }, []);
 
+  const clearHashCompletely = useCallback(() => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+
+  const buildProfileFromShare = useCallback(
+    (payload: SharePayload, fallback?: StudentProfile | null): StudentProfile => ({
+      division: payload.div,
+      collegeId: payload.cid,
+      collegeName: payload.cname,
+      collegeState: payload.cstate,
+      majorCip: payload.cip,
+      majorName: payload.mname,
+      degreeType: payload.deg,
+      homeState: payload.hs,
+      familyIncome: payload.inc ?? fallback?.familyIncome ?? 50000,
+      housing: payload.hou,
+      graduationYears: payload.yrs,
+      parentContribution: fallback?.parentContribution ?? 0,
+      workContribution: fallback?.workContribution ?? 0,
+      hoursBudget: payload.hb,
+      transferTwoPlusTwo: payload.t22,
+      eligibilityTags: payload.tags,
+      extraMonthlyPayment: fallback?.extraMonthlyPayment ?? 0,
+      riskMode: payload.rm,
+    }),
+    []
+  );
+
+  const handleLoadSharedPlan = useCallback(
+    (payload: SharePayload) => {
+      clearHashCompletely();
+      setSharedPlanView(null);
+      if (!session) {
+        setPendingSharedPlan(payload);
+        setPublicView('signup');
+        notify('Create or sign in to calculate', `Shared plan for ${payload.cname} will load automatically into your Planner.`);
+        return;
+      }
+
+      const activeSession = session.onboardingComplete
+        ? session
+        : markOnboardingComplete(session.userId) ?? session;
+      if (!session.onboardingComplete) {
+        setSession(activeSession);
+      }
+
+      const nextProfile = buildProfileFromShare(payload, workspace.profile);
+      const updatedWorkspace: UserWorkspace = {
+        ...workspace,
+        profile: nextProfile,
+        lastPlan: null,
+        activity: [
+          createActivityEntry(
+            'share',
+            'Loaded shared plan snapshot',
+            `${payload.cname} · ${payload.mname} (${payload.hs} resident)`
+          ),
+          ...workspace.activity,
+        ].slice(0, 100),
+      };
+      saveWorkspace(activeSession.userId, updatedWorkspace);
+      setWorkspace(updatedWorkspace);
+      setPlan(null);
+      setPlanError(null);
+      setActiveTab('planner');
+      notify('Shared plan loaded', `${payload.cname} (${payload.mname}) is ready in your Planner.`);
+    },
+    [session, workspace, buildProfileFromShare, clearHashCompletely, notify]
+  );
+
+  const handleDismissSharedPlan = useCallback(() => {
+    clearHashCompletely();
+    setSharedPlanView(null);
+  }, [clearHashCompletely]);
+
   const handleAuthenticated = useCallback((nextSession: AuthSession) => {
     clearStaleHash();
     const loaded = loadWorkspace(nextSession.userId);
+    if (pendingSharedPlan) {
+      const updatedSession = nextSession.onboardingComplete
+        ? nextSession
+        : markOnboardingComplete(nextSession.userId) ?? nextSession;
+      const merged: UserWorkspace = {
+        ...loaded,
+        profile: buildProfileFromShare(pendingSharedPlan, loaded.profile),
+        lastPlan: null,
+        activity: [
+          createActivityEntry(
+            'share',
+            'Loaded shared plan snapshot',
+            `${pendingSharedPlan.cname} · ${pendingSharedPlan.mname} (${pendingSharedPlan.hs} resident)`
+          ),
+          ...loaded.activity,
+        ].slice(0, 100),
+      };
+      saveWorkspace(updatedSession.userId, merged);
+      setSession(updatedSession);
+      setWorkspace(merged);
+      setPlan(null);
+      setPlanError(null);
+      setPendingSharedPlan(null);
+      setActiveTab('planner');
+      notify('Shared plan loaded', `${pendingSharedPlan.cname} is ready in your Planner.`);
+      return;
+    }
     setSession(nextSession);
     setWorkspace(loaded);
     setPlan(loaded.lastPlan);
     setPlanError(null);
     setActiveTab('planner');
-  }, [clearStaleHash]);
+  }, [clearStaleHash, pendingSharedPlan, buildProfileFromShare, notify]);
 
   const handleOnboardingComplete = useCallback(
     (initialProfile: StudentProfile) => {
@@ -442,6 +562,20 @@ export default function App() {
       onCancel={() => setConfirmSignOutOpen(false)}
     />
   );
+
+  // Route 0: Shared Zero-PII Snapshot Link (#plan=...) — works signed out or signed in
+  if (sharedPlanView) {
+    return (
+      <ClickSpark sparkColor={sparkColors} sparkCount={6} sparkRadius={18} duration={320}>
+        <SharedPlanView
+          payload={sharedPlanView}
+          isSignedIn={Boolean(session)}
+          onLoadIntoPlanner={handleLoadSharedPlan}
+          onBack={handleDismissSharedPlan}
+        />
+      </ClickSpark>
+    );
+  }
 
   // Route 1: Signed-out Landing & Auth
   if (!session) {
