@@ -49,7 +49,7 @@ export function CompareView({
       : null;
 
   const cardCls =
-    'rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-[#0a101c]/90 shadow-sm dark:shadow-none';
+    'rounded-[2px] border border-dashed border-[var(--ui-border)] bg-[var(--ui-surface)]';
 
   return (
     <div className="space-y-8">
@@ -124,9 +124,9 @@ export function CompareView({
                   <FlipCard
                     width={292}
                     height={316}
-                    radius={20}
-                    background={isDark ? 'rgba(10, 16, 28, 0.96)' : '#ffffff'}
-                    color={isDark ? '#f1f5f9' : '#0f172a'}
+                    radius={2}
+                    background={isDark ? '#0f1012' : '#ffffff'}
+                    color={isDark ? '#fafafa' : '#09090b'}
                     tilt
                     glare
                     front={

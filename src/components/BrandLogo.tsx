@@ -1,81 +1,53 @@
-import { useId } from 'react';
-
 interface BrandLogoProps {
   size?: number;
   showText?: boolean;
   subtitle?: string;
+  inverted?: boolean;
   className?: string;
 }
 
 /**
- * Custom geometric ScholarKnap brand mark combining a graduation mortarboard,
- * stacked knapsack satchel body, and verification checkmark.
+ * Crisp architectural frame ScholarKnap mark inspired by technical grid geometry:
+ * 4 square corner brackets framing a minimal graduation-cap + check silhouette.
  */
 export function BrandLogo({
-  size = 36,
+  size = 28,
   showText = true,
   subtitle,
+  inverted = false,
   className = '',
 }: BrandLogoProps) {
-  const uid = useId().replace(/:/g, '');
-  const bgId = `sk-bg-${uid}`;
-  const capId = `sk-cap-${uid}`;
+  const inkCls = inverted ? 'text-white' : 'text-[var(--ui-ink)]';
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <svg
         width={size}
         height={size}
-        viewBox="0 0 64 64"
+        viewBox="0 0 32 32"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0 drop-shadow-sm"
+        className={`shrink-0 ${inkCls}`}
         aria-hidden="true"
       >
-        <defs>
-          <linearGradient id={bgId} x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#0f766e" />
-            <stop offset="52%" stopColor="#0d9488" />
-            <stop offset="100%" stopColor="#0284c7" />
-          </linearGradient>
-          <linearGradient id={capId} x1="14" y1="14" x2="50" y2="32" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#ffffff" />
-            <stop offset="100%" stopColor="#ccfbf1" />
-          </linearGradient>
-        </defs>
-        <rect x="4" y="4" width="56" height="56" rx="16" fill={`url(#${bgId})`} />
-        <rect
-          x="4.75"
-          y="4.75"
-          width="54.5"
-          height="54.5"
-          rx="15.25"
-          stroke="rgba(255,255,255,0.28)"
-          strokeWidth="1.5"
-        />
-        <path d="M32 13L50 22.5L32 32L14 22.5L32 13Z" fill={`url(#${capId})`} />
         <path
-          d="M20 29.5V40.5C20 44.2 25.4 47.5 32 47.5C38.6 47.5 44 44.2 44 40.5V29.5L32 36L20 29.5Z"
-          fill="#ffffff"
-          fillOpacity="0.93"
+          d="M3 10V3H10M22 3H29V10M3 22V29H10M22 29H29V22"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="square"
         />
-        <path
-          d="M27 39.2L30.8 42.8L37.8 35.6"
-          stroke="#0f766e"
-          strokeWidth="3.2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="49" cy="24" r="2.2" fill="#fde68a" />
-        <path d="M49 26.2V34.5" stroke="#fde68a" strokeWidth="2.2" strokeLinecap="round" />
+        <rect x="8.5" y="8.5" width="6.5" height="15" rx="0.75" fill="currentColor" />
+        <rect x="17" y="8.5" width="6.5" height="6.5" rx="0.75" fill="currentColor" opacity="0.38" />
+        <rect x="17" y="17" width="6.5" height="6.5" rx="0.75" fill="currentColor" />
       </svg>
 
       {showText && (
         <span className="text-left leading-none">
-          <span className="block font-bold tracking-tight text-slate-900 dark:text-white text-[15px]">
-            Scholar<span className="text-teal-600 dark:text-teal-400">Knap</span>
+          <span className={`block font-mono text-[15px] font-semibold tracking-tight ${inkCls}`}>
+            ScholarKnap<span className="opacity-55 font-normal">.io</span>
           </span>
           {subtitle && (
-            <span className="hidden lg:block text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-0.5">
+            <span className={`hidden lg:block font-mono text-[10px] mt-0.5 ${inverted ? 'text-zinc-400' : 'text-[var(--ui-faint)]'}`}>
               {subtitle}
             </span>
           )}

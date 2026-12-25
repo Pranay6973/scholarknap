@@ -1,11 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Moon, Sun, Building2 } from 'lucide-react';
+import {
+  Activity,
+  Building2,
+  Calculator,
+  FileText,
+  LogOut,
+  Menu,
+  Moon,
+  Scale,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
+  User,
+} from 'lucide-react';
 import ClickSpark from '@/components/reactbits/ClickSpark';
-import PillNav from '@/components/reactbits/PillNav';
-import StatusMark from '@/components/reactbits/StatusMark';
 import SwipeToast from '@/components/reactbits/SwipeToast';
 import { ActivitySettingsView } from '@/components/ActivitySettingsView';
 import { AppealCommunityView } from '@/components/AppealCommunityView';
+import { AppShellSidebar, type SidebarNavGroup } from '@/components/AppShellSidebar';
 import { AuthPage } from '@/components/AuthPage';
 import { BrandLogo } from '@/components/BrandLogo';
 import { CompareView } from '@/components/CompareView';
@@ -13,6 +25,7 @@ import { KnapsackLabView } from '@/components/KnapsackLabView';
 import { LandingPage } from '@/components/LandingPage';
 import { OnboardingPage } from '@/components/OnboardingPage';
 import { PlannerView } from '@/components/PlannerView';
+import { SiteFooter } from '@/components/SiteFooter';
 import {
   createActivityEntry,
   createEmptyWorkspace,
@@ -47,11 +60,20 @@ import type {
 type PublicView = 'landing' | 'login' | 'signup';
 type AppTab = 'planner' | 'knapsack' | 'compare' | 'appeal' | 'activity';
 
+const TAB_LABELS: Record<AppTab, string> = {
+  planner: 'Planner',
+  knapsack: 'Knapsack Lab',
+  compare: 'Compare Offers',
+  appeal: 'Appeal & Share',
+  activity: 'Activity & Security',
+};
+
 export default function App() {
-  const { theme, isDark, toggleTheme } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
   const [session, setSession] = useState<AuthSession | null>(() => getActiveSession());
   const [publicView, setPublicView] = useState<PublicView>('landing');
   const [activeTab, setActiveTab] = useState<AppTab>('planner');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [workspace, setWorkspace] = useState<UserWorkspace>(() => {
     const active = getActiveSession();
@@ -202,7 +224,6 @@ export default function App() {
       if (!session) return;
       const updated = markOnboardingComplete(session.userId);
       if (updated) setSession(updated);
-      // Zero fake activity/scholarships/offers — ONLY record the real onboarding setup completion
       const fresh = createEmptyWorkspace();
       fresh.profile = initialProfile;
       fresh.activity = [
@@ -358,33 +379,22 @@ export default function App() {
     notify('Saved offer', `${shortSchool} added to Compare (${workspace.offers.length + 1}/4).`);
   }, [plan, profile, workspace.offers.length, knapsack.totalExpectedSavings, persistWorkspace, notify]);
 
-  // Editorial crisp background (warm paper alabaster in light mode, deep obsidian in dark mode — zero neon AI blobs)
-  const backdrop = (
-    <div className="pointer-events-none fixed inset-0 z-0 sk-editorial-bg" aria-hidden="true" />
-  );
+  const sparkColors = isDark ? ['#fafafa', '#38bdf8', '#10b981'] : ['#09090b', '#0369a1', '#0f766e'];
 
   // Route 1: Signed-out Landing & Auth
   if (!session) {
     return (
-      <ClickSpark
-        sparkColor={isDark ? ['#10b981', '#38bdf8', '#fbbf24'] : ['#0f766e', '#0369a1', '#b45309']}
-        sparkCount={8}
-        sparkRadius={22}
-        duration={380}
-      >
-        <div className="relative min-h-screen flex flex-col bg-[#f7f7f5] dark:bg-[#080b10] text-slate-900 dark:text-slate-100 transition-colors duration-300">
-          {backdrop}
-          <div className="relative z-10 flex-1 flex flex-col">
-            {publicView === 'landing' ? (
-              <LandingPage apiStatus={apiStatus} onGoAuth={(mode) => setPublicView(mode)} />
-            ) : (
-              <AuthPage
-                initialMode={publicView}
-                onAuthenticated={handleAuthenticated}
-                onBack={() => setPublicView('landing')}
-              />
-            )}
-          </div>
+      <ClickSpark sparkColor={sparkColors} sparkCount={6} sparkRadius={18} duration={320}>
+        <div className="relative min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-ink)]">
+          {publicView === 'landing' ? (
+            <LandingPage apiStatus={apiStatus} onGoAuth={(mode) => setPublicView(mode)} />
+          ) : (
+            <AuthPage
+              initialMode={publicView}
+              onAuthenticated={handleAuthenticated}
+              onBack={() => setPublicView('landing')}
+            />
+          )}
         </div>
       </ClickSpark>
     );
@@ -393,39 +403,84 @@ export default function App() {
   // Route 2: First-time Onboarding
   if (!session.onboardingComplete || !profile) {
     return (
-      <ClickSpark
-        sparkColor={isDark ? ['#10b981', '#38bdf8', '#fbbf24'] : ['#0f766e', '#0369a1', '#b45309']}
-        sparkCount={8}
-        sparkRadius={20}
-        duration={360}
-      >
-        <div className="relative min-h-screen flex flex-col bg-[#f7f7f5] dark:bg-[#080b10] text-slate-900 dark:text-slate-100 transition-colors duration-300">
-          {backdrop}
-          <div className="relative z-10 flex-1 flex flex-col">
-            <OnboardingPage
-              userName={session.fullName}
-              colleges={colleges}
-              collegesLoading={collegesLoading}
-              collegesError={collegesError}
-              onComplete={handleOnboardingComplete}
-              onRetryColleges={() => void fetchCollegesDirectory()}
-              onSignOut={handleSignOut}
-            />
-          </div>
+      <ClickSpark sparkColor={sparkColors} sparkCount={6} sparkRadius={18} duration={320}>
+        <div className="relative min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-ink)]">
+          <OnboardingPage
+            userName={session.fullName}
+            colleges={colleges}
+            collegesLoading={collegesLoading}
+            collegesError={collegesError}
+            onComplete={handleOnboardingComplete}
+            onRetryColleges={() => void fetchCollegesDirectory()}
+            onSignOut={handleSignOut}
+          />
         </div>
       </ClickSpark>
     );
   }
 
-  // Route 3: Full Authenticated Real Workspace
-  const navItems = [
-    { label: 'Planner', href: '#planner' },
-    { label: `Knapsack (${workspace.scholarships.length})`, href: '#knapsack' },
-    { label: `Compare (${workspace.offers.length})`, href: '#compare' },
-    { label: 'Appeal & Share', href: '#appeal' },
-    { label: 'Activity', href: '#activity' },
+  // Route 3: Full Authenticated Real Workspace inside Exact Sidebar Shell
+  const sidebarGroups: SidebarNavGroup[] = [
+    {
+      label: 'Workspace',
+      items: [
+        {
+          id: 'planner',
+          label: 'Planner',
+          icon: <SlidersHorizontal className="h-4 w-4" />,
+          active: activeTab === 'planner',
+          onClick: () => setActiveTab('planner'),
+        },
+        {
+          id: 'knapsack',
+          label: 'Knapsack Lab',
+          icon: <Calculator className="h-4 w-4" />,
+          badge: workspace.scholarships.length,
+          active: activeTab === 'knapsack',
+          onClick: () => setActiveTab('knapsack'),
+        },
+      ],
+    },
+    {
+      label: 'Analysis',
+      items: [
+        {
+          id: 'compare',
+          label: 'Compare Offers',
+          icon: <Scale className="h-4 w-4" />,
+          badge: workspace.offers.length,
+          active: activeTab === 'compare',
+          onClick: () => setActiveTab('compare'),
+        },
+        {
+          id: 'appeal',
+          label: 'Appeal & Share',
+          icon: <FileText className="h-4 w-4" />,
+          active: activeTab === 'appeal',
+          onClick: () => setActiveTab('appeal'),
+        },
+      ],
+    },
+    {
+      label: 'System',
+      items: [
+        {
+          id: 'activity',
+          label: 'Activity & Security',
+          icon: <ShieldCheck className="h-4 w-4" />,
+          badge: workspace.activity.length,
+          active: activeTab === 'activity',
+          onClick: () => setActiveTab('activity'),
+        },
+        {
+          id: 'signout',
+          label: 'Sign Out',
+          icon: <LogOut className="h-4 w-4" />,
+          onClick: handleSignOut,
+        },
+      ],
+    },
   ];
-  const navTabs: AppTab[] = ['planner', 'knapsack', 'compare', 'appeal', 'activity'];
 
   const heroBorrowedDisplay = plan
     ? Math.max(
@@ -438,294 +493,271 @@ export default function App() {
     : null;
 
   return (
-    <ClickSpark
-      sparkColor={isDark ? ['#2dd4bf', '#38bdf8', '#fbbf24'] : ['#0d9488', '#0284c7', '#6366f1']}
-      sparkCount={8}
-      sparkRadius={20}
-      duration={380}
-    >
-      <div className="relative min-h-screen flex flex-col bg-[#f7f7f5] dark:bg-[#080b10] text-slate-900 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
-        {backdrop}
+    <ClickSpark sparkColor={sparkColors} sparkCount={6} sparkRadius={18} duration={320}>
+      <div className="relative min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-ink)] overflow-x-clip">
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 sk-editorial-bg" />
 
-        {/* Clean Authenticated Navbar */}
-        <header className="sticky top-0 z-40 border-b border-stone-200 dark:border-slate-800/80 bg-[#f7f7f5]/90 dark:bg-[#080b10]/85 backdrop-blur-xl transition-colors duration-300">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setActiveTab('planner')}
-              className="shrink-0 cursor-pointer"
-              aria-label="ScholarKnap Home"
-            >
-              <BrandLogo size={34} subtitle="Funding Workspace" />
-            </button>
+        <AppShellSidebar
+          groups={sidebarGroups}
+          onLogoClick={() => setActiveTab('planner')}
+          mobileOpen={mobileMenuOpen}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
 
-            <div className="hidden lg:flex items-center justify-center">
-              <PillNav
-                key={`nav-${theme}`}
-                logo={<BrandLogo size={22} showText={false} />}
-                logoAlt="ScholarKnap"
-                items={navItems}
-                activeHref={`#${activeTab}`}
-                onItemClick={(_item, idx, e) => {
-                  e.preventDefault();
-                  setActiveTab(navTabs[idx] ?? 'planner');
-                }}
-                theme={theme}
-                surface="solid"
-                layout="joined"
-                size="sm"
-                highlightColor={isDark ? '#10b981' : '#0f766e'}
-                highlightTextColor={isDark ? '#022c22' : '#ffffff'}
-                barColor={isDark ? '#111827' : '#ffffff'}
-                textColor={isDark ? '#cbd5e1' : '#334155'}
-                indicator="pill"
-                hoverEffect="glide"
-                collapse="never"
-                ariaLabel="Primary navigation"
-              />
-            </div>
+        <div className="relative z-10 flex min-h-screen flex-1 flex-col lg:pl-[var(--ui-sidebar-w)] transition-[padding-left] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] min-w-0">
+          {/* Fixed Architectural Header Bar */}
+          <header className="sticky top-0 z-30 h-16 md:h-20 ui-divider-b bg-[var(--ui-bg)]/92 backdrop-blur-md">
+            <div className="flex h-full w-full items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-12 gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileMenuOpen(true)}
+                  aria-label="Open navigation sidebar"
+                  className="lg:hidden inline-flex h-9 w-9 items-center justify-center ui-dashed bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer shrink-0"
+                >
+                  <Menu className="h-4 w-4" />
+                </button>
+                <div className="lg:hidden shrink-0">
+                  <BrandLogo size={22} />
+                </div>
 
-            <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-stone-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm">
-                <StatusMark
-                  status={apiStatus === 'checking' ? 'running' : apiStatus === 'live' ? 'done' : 'failed'}
-                  doneColor={isDark ? '#10b981' : '#0f766e'}
-                  errorColor="#d97706"
-                  size={13}
-                  strike={false}
-                  label={
-                    <span className="text-[11px] font-mono text-stone-700 dark:text-slate-300 whitespace-nowrap">
+                <div className="hidden lg:flex items-center gap-2 font-mono text-xs min-w-0">
+                  <span className="inline-flex items-center gap-1.5 ui-dashed bg-[var(--ui-surface)] px-2.5 py-1 text-[var(--ui-muted)]">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('planner')}
+                      className="text-[var(--ui-ink)] hover:underline underline-offset-4 cursor-pointer"
+                    >
+                      ScholarKnap
+                    </button>
+                    <span className="text-[var(--ui-faint)]">/</span>
+                    <span className="text-[var(--ui-ink)]">{TAB_LABELS[activeTab]}</span>
+                  </span>
+
+                  <span className="inline-flex items-center gap-1.5 border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2.5 py-1 text-[11px] text-[var(--ui-muted)]">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        apiStatus === 'live'
+                          ? 'bg-emerald-400'
+                          : apiStatus === 'checking'
+                            ? 'bg-amber-400 animate-pulse'
+                            : 'bg-rose-400'
+                      }`}
+                    />
+                    <span>
                       {apiStatus === 'live' ? 'GradBuddy Live' : apiStatus === 'checking' ? 'Connecting…' : 'API Offline'}
                     </span>
-                  }
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-700 dark:text-amber-300 hover:border-teal-600/60 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-sm"
-              >
-                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab('activity')}
-                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full bg-teal-700 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-bold uppercase shadow-sm cursor-pointer"
-                title={`${session.fullName} — Account & Activity`}
-                aria-label="Account & Activity"
-              >
-                {session.fullName.slice(0, 1)}
-              </button>
-            </div>
-          </div>
-
-          {/* Responsive Tablet/Mobile Tab Strip */}
-          <div className="lg:hidden border-t border-stone-200 dark:border-slate-800/70 px-3 py-2 overflow-x-auto bg-white/80 dark:bg-[#080b10]/80">
-            <div className="flex items-center gap-1.5 min-w-max mx-auto justify-center">
-              {navTabs.map((tabId, idx) => (
-                <button
-                  key={tabId}
-                  type="button"
-                  onClick={() => setActiveTab(tabId)}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
-                    activeTab === tabId
-                      ? 'bg-teal-700 dark:bg-emerald-500 text-white dark:text-slate-950'
-                      : 'text-stone-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-slate-800/80'
-                  }`}
-                >
-                  {navItems[idx].label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </header>
-
-        {/* Main Workspace (flex-1 pins footer cleanly to the bottom on EVERY page) */}
-        <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6">
-          {/* Complete, Untruncated Active University Header Bar */}
-          <div className="sk-panel rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex items-start sm:items-center gap-3 min-w-0">
-              <div className="h-10 w-10 rounded-xl bg-teal-700/10 dark:bg-emerald-500/15 border border-teal-700/20 dark:border-emerald-400/25 flex items-center justify-center shrink-0">
-                <Building2 className="w-5 h-5 text-teal-700 dark:text-emerald-400" />
-              </div>
-              <div className="min-w-0">
-                <div className="text-[10px] font-mono uppercase tracking-widest text-stone-500 dark:text-slate-400">
-                  Active Target Institution
+                  </span>
                 </div>
-                <h1 className="text-base sm:text-lg font-bold text-stone-900 dark:text-white leading-snug break-words">
-                  {profile.collegeName}
-                </h1>
-                <p className="text-xs text-stone-600 dark:text-slate-400">
-                  {profile.majorName} · {profile.degreeType === 'bachelors' ? "Bachelor's" : profile.degreeType === 'associates' ? "Associate's" : "Master's"} · {profile.homeState} resident · {profile.housing.replace(/_/g, ' ')}
-                </p>
+              </div>
+
+              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <a
+                  href="https://plan.gradbuddy.io/health"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="ui-btn hidden md:inline-flex h-9 items-center gap-1.5 ui-dashed bg-[var(--ui-bg)] px-2.5 font-mono text-xs text-[var(--ui-ink)] hover:bg-[var(--ui-surface)]"
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  <span>API</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="ui-btn ui-dashed inline-flex h-9 w-9 items-center justify-center bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer"
+                >
+                  {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('activity')}
+                  className="ui-btn inline-flex h-9 items-center gap-1.5 rounded-[2px] bg-[var(--ui-btn-bg)] px-3 font-mono text-xs font-medium text-[var(--ui-btn-fg)] hover:bg-[var(--ui-btn-hover)] cursor-pointer"
+                  title={`${session.fullName} — Account & Activity`}
+                  aria-label="Account & Activity"
+                >
+                  <User className="h-3.5 w-3.5 shrink-0" />
+                  <span className="max-w-[96px] sm:max-w-[140px] truncate">{session.fullName.split(' ')[0]}</span>
+                </button>
               </div>
             </div>
-            <div className="flex items-center gap-2 shrink-0 text-xs font-mono">
-              <span className="rounded-lg bg-stone-100 dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 px-2.5 py-1 text-stone-700 dark:text-slate-300">
-                IPEDS #{profile.collegeId}
-              </span>
-            </div>
-          </div>
+          </header>
 
-          {/* Compact Real KPI Summary */}
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Workspace metrics">
-            <div className="sk-panel rounded-2xl p-4 sm:p-5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Net {profile.graduationYears}-Yr Borrowed
+          {/* Main Content */}
+          <main className="flex-1 w-full px-4 sm:px-6 lg:px-10 xl:px-12 pt-6 pb-16 space-y-6">
+            {/* Full Untruncated Active University Header Bar */}
+            <div className="bg-[var(--ui-surface)] ui-dashed ui-brackets px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+              <div className="flex items-start sm:items-center gap-3 min-w-0">
+                <div className="h-10 w-10 border border-[var(--ui-border)] bg-[var(--ui-bg)] flex items-center justify-center shrink-0">
+                  <Building2 className="w-5 h-5 text-[var(--ui-ink)]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[10px] font-mono uppercase tracking-widest text-[var(--ui-faint)]">
+                    Active Target Institution
+                  </div>
+                  <h1 className="font-mono text-base sm:text-lg font-semibold text-[var(--ui-ink)] leading-snug break-words">
+                    {profile.collegeName}
+                  </h1>
+                  <p className="font-mono text-[11px] text-[var(--ui-muted)]">
+                    {profile.majorName} · {profile.degreeType === 'bachelors' ? "Bachelor's" : profile.degreeType === 'associates' ? "Associate's" : "Master's"} · {profile.homeState} resident · {profile.housing.replace(/_/g, ' ')}
+                  </p>
+                </div>
               </div>
-              <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tabular-nums">
-                {heroBorrowedDisplay === null ? '—' : formatCurrency(heroBorrowedDisplay)}
-              </div>
-              <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                {plan ? 'Live GradBuddy calculation' : 'Run plan to compute'}
-              </div>
-            </div>
-
-            <div className="sk-panel rounded-2xl p-4 sm:p-5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Knapsack Stack EV
-              </div>
-              <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-teal-600 dark:text-teal-300 tabular-nums">
-                {workspace.scholarships.length === 0 ? '—' : formatCurrency(knapsack.totalExpectedSavings)}
-              </div>
-              <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                {workspace.scholarships.length === 0 ? 'No awards added yet' : `${knapsack.selectedItems.length} of ${workspace.scholarships.length} packed`}
+              <div className="flex items-center gap-2 shrink-0 font-mono text-[11px]">
+                <span className="ui-dashed bg-[var(--ui-bg)] px-2.5 py-1 text-[var(--ui-ink)]">
+                  IPEDS #{profile.collegeId}
+                </span>
               </div>
             </div>
 
-            <div className="sk-panel rounded-2xl p-4 sm:p-5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Time ROI / Hour
+            {/* Compact Real KPI Summary */}
+            <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5" aria-label="Workspace metrics">
+              <div className="bg-[var(--ui-surface)] ui-dashed ui-brackets p-4 sm:p-5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--ui-faint)]">
+                  Net {profile.graduationYears}-Yr Borrowed
+                </div>
+                <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-[var(--ui-ink)] tabular-nums">
+                  {heroBorrowedDisplay === null ? '—' : formatCurrency(heroBorrowedDisplay)}
+                </div>
+                <div className="mt-1 font-mono text-[10.5px] text-[var(--ui-muted)]">
+                  {plan ? 'Live GradBuddy calculation' : 'Run plan to compute'}
+                </div>
               </div>
-              <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-amber-600 dark:text-amber-300 tabular-nums">
-                {knapsack.totalHoursUsed === 0 ? '—' : `${formatCurrency(knapsack.effectiveHourlyValue)}/h`}
+
+              <div className="bg-[var(--ui-surface)] ui-dashed ui-brackets p-4 sm:p-5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--ui-faint)]">
+                  Knapsack Stack EV
+                </div>
+                <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {workspace.scholarships.length === 0 ? '—' : formatCurrency(knapsack.totalExpectedSavings)}
+                </div>
+                <div className="mt-1 font-mono text-[10.5px] text-[var(--ui-muted)]">
+                  {workspace.scholarships.length === 0 ? 'No awards added yet' : `${knapsack.selectedItems.length} of ${workspace.scholarships.length} packed`}
+                </div>
               </div>
-              <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                {knapsack.totalHoursUsed}h / {profile.hoursBudget}h budget
+
+              <div className="bg-[var(--ui-surface)] ui-dashed ui-brackets p-4 sm:p-5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--ui-faint)]">
+                  Time ROI / Hour
+                </div>
+                <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-amber-600 dark:text-amber-400 tabular-nums">
+                  {knapsack.totalHoursUsed === 0 ? '—' : `${formatCurrency(knapsack.effectiveHourlyValue)}/h`}
+                </div>
+                <div className="mt-1 font-mono text-[10.5px] text-[var(--ui-muted)]">
+                  {knapsack.totalHoursUsed}h / {profile.hoursBudget}h budget
+                </div>
               </div>
+
+              <div className="bg-[var(--ui-surface)] ui-dashed ui-brackets p-4 sm:p-5">
+                <div className="text-[10px] font-mono uppercase tracking-wider text-[var(--ui-faint)]">
+                  Est. Payoff Horizon
+                </div>
+                <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-sky-600 dark:text-sky-400 tabular-nums">
+                  {plan ? formatMonthsToYears(heroBorrowedDisplay === 0 ? 0 : plan.repaymentMonths) : '—'}
+                </div>
+                <div className="mt-1 font-mono text-[10.5px] text-[var(--ui-muted)]">
+                  {plan ? `Start ${formatCurrency(plan.startingIncome)}/yr` : 'Waiting for live plan'}
+                </div>
+              </div>
+            </section>
+
+            <div key={activeTab} className="sk-view-enter">
+              {activeTab === 'planner' && (
+                <PlannerView
+                  profile={profile}
+                  colleges={colleges}
+                  majors={majors}
+                  plan={plan}
+                  planError={planError}
+                  knapsack={knapsack}
+                  loadingPlan={loadingPlan}
+                  onUpdateProfile={handleUpdateProfile}
+                  onSelectCollege={handleSelectCollege}
+                  onSaveOffer={handleSaveOffer}
+                  onRunLiveRefresh={() => void runLivePlan(profile, knapsack.annualEquivalentGrant, true)}
+                />
+              )}
+
+              {activeTab === 'knapsack' && (
+                <KnapsackLabView
+                  profile={profile}
+                  knapsack={knapsack}
+                  catalog={workspace.scholarships}
+                  baseBorrowed={plan ? plan.totalBorrowed + knapsack.totalExpectedSavings : 0}
+                  startingIncome={plan?.startingIncome ?? 60000}
+                  lockedIds={workspace.lockedIds}
+                  excludedIds={workspace.excludedIds}
+                  onHoursChange={(hours) => handleUpdateProfile({ hoursBudget: Math.round(hours) })}
+                  onRiskModeChange={(riskMode) => handleUpdateProfile({ riskMode })}
+                  onToggleLock={handleToggleLock}
+                  onToggleExclude={handleToggleExclude}
+                  onAddScholarship={handleAddScholarship}
+                  onImportScholarships={handleImportScholarships}
+                  onDeleteScholarship={handleDeleteScholarship}
+                />
+              )}
+
+              {activeTab === 'compare' && (
+                <CompareView
+                  offers={workspace.offers}
+                  onSaveCurrentOffer={handleSaveOffer}
+                  onRemoveOffer={(id) =>
+                    persistWorkspace((prev) => ({ ...prev, offers: prev.offers.filter((o) => o.id !== id) }))
+                  }
+                  onClearAll={() => {
+                    persistWorkspace((prev) => ({ ...prev, offers: [] }));
+                    notify('Cleared offers', 'All saved comparisons removed.');
+                  }}
+                />
+              )}
+
+              {activeTab === 'appeal' && (
+                <AppealCommunityView
+                  profile={profile}
+                  userName={session.fullName}
+                  plan={plan}
+                  knapsack={knapsack}
+                  onNotify={notify}
+                  onLogAction={logAction}
+                />
+              )}
+
+              {activeTab === 'activity' && (
+                <ActivitySettingsView
+                  session={session}
+                  workspace={workspace}
+                  onClearActivity={() => {
+                    persistWorkspace((prev) => ({ ...prev, activity: [] }));
+                    notify('Activity cleared', 'Your timeline is now empty.');
+                  }}
+                  onResetWorkspace={() => {
+                    persistWorkspace((prev) => ({
+                      ...createEmptyWorkspace(),
+                      profile: prev.profile,
+                    }));
+                    setPlan(null);
+                    notify('Workspace reset', 'All scholarships, offers, and activity were cleared.');
+                  }}
+                  onSignOut={handleSignOut}
+                  onDeleteAccount={() => {
+                    deleteAccountData(session.userId);
+                    setSession(null);
+                    setWorkspace(createEmptyWorkspace());
+                    setPlan(null);
+                    setPlanError(null);
+                    setMajors([]);
+                    setPublicView('landing');
+                  }}
+                  onNotify={notify}
+                />
+              )}
             </div>
+          </main>
 
-            <div className="sk-panel rounded-2xl p-4 sm:p-5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Est. Payoff Horizon
-              </div>
-              <div className="mt-1.5 text-2xl sm:text-3xl font-bold text-sky-600 dark:text-sky-300 tabular-nums">
-                {plan ? formatMonthsToYears(heroBorrowedDisplay === 0 ? 0 : plan.repaymentMonths) : '—'}
-              </div>
-              <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
-                {plan ? `Start ${formatCurrency(plan.startingIncome)}/yr` : 'Waiting for live plan'}
-              </div>
-            </div>
-          </section>
-
-          <div key={activeTab} className="sk-view-enter">
-          {activeTab === 'planner' && (
-            <PlannerView
-              profile={profile}
-              colleges={colleges}
-              majors={majors}
-              plan={plan}
-              planError={planError}
-              knapsack={knapsack}
-              loadingPlan={loadingPlan}
-              onUpdateProfile={handleUpdateProfile}
-              onSelectCollege={handleSelectCollege}
-              onSaveOffer={handleSaveOffer}
-              onRunLiveRefresh={() => void runLivePlan(profile, knapsack.annualEquivalentGrant, true)}
-            />
-          )}
-
-          {activeTab === 'knapsack' && (
-            <KnapsackLabView
-              profile={profile}
-              knapsack={knapsack}
-              catalog={workspace.scholarships}
-              baseBorrowed={plan ? plan.totalBorrowed + knapsack.totalExpectedSavings : 0}
-              startingIncome={plan?.startingIncome ?? 60000}
-              lockedIds={workspace.lockedIds}
-              excludedIds={workspace.excludedIds}
-              onHoursChange={(hours) => handleUpdateProfile({ hoursBudget: Math.round(hours) })}
-              onRiskModeChange={(riskMode) => handleUpdateProfile({ riskMode })}
-              onToggleLock={handleToggleLock}
-              onToggleExclude={handleToggleExclude}
-              onAddScholarship={handleAddScholarship}
-              onImportScholarships={handleImportScholarships}
-              onDeleteScholarship={handleDeleteScholarship}
-            />
-          )}
-
-          {activeTab === 'compare' && (
-            <CompareView
-              offers={workspace.offers}
-              onSaveCurrentOffer={handleSaveOffer}
-              onRemoveOffer={(id) =>
-                persistWorkspace((prev) => ({ ...prev, offers: prev.offers.filter((o) => o.id !== id) }))
-              }
-              onClearAll={() => {
-                persistWorkspace((prev) => ({ ...prev, offers: [] }));
-                notify('Cleared offers', 'All saved comparisons removed.');
-              }}
-            />
-          )}
-
-          {activeTab === 'appeal' && (
-            <AppealCommunityView
-              profile={profile}
-              userName={session.fullName}
-              plan={plan}
-              knapsack={knapsack}
-              onNotify={notify}
-              onLogAction={logAction}
-            />
-          )}
-
-          {activeTab === 'activity' && (
-            <ActivitySettingsView
-              session={session}
-              workspace={workspace}
-              onClearActivity={() => {
-                persistWorkspace((prev) => ({ ...prev, activity: [] }));
-                notify('Activity cleared', 'Your timeline is now empty.');
-              }}
-              onResetWorkspace={() => {
-                persistWorkspace((prev) => ({
-                  ...createEmptyWorkspace(),
-                  profile: prev.profile,
-                }));
-                setPlan(null);
-                notify('Workspace reset', 'All scholarships, offers, and activity were cleared.');
-              }}
-              onSignOut={handleSignOut}
-              onDeleteAccount={() => {
-                deleteAccountData(session.userId);
-                setSession(null);
-                setWorkspace(createEmptyWorkspace());
-                setPlan(null);
-                setPlanError(null);
-                setMajors([]);
-                setPublicView('landing');
-              }}
-              onNotify={notify}
-            />
-          )}
-          </div>
-        </main>
-
-        <footer className="relative z-10 mt-auto border-t border-stone-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#080b10]/90 backdrop-blur-sm">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
-            <div className="flex items-center gap-2">
-              <BrandLogo size={20} />
-              <span>· Built for Cosmo Hacks 2026</span>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <span>Live Data: plan.gradbuddy.io</span>
-              <span>Zero tracking · Local-first private workspace</span>
-            </div>
-          </div>
-        </footer>
+          <SiteFooter mode="app" onNavigate={(target) => setActiveTab(target as AppTab)} />
+        </div>
 
         <div className="fixed bottom-5 right-5 z-50 pointer-events-none max-w-[calc(100vw-2.5rem)]">
           <div className="pointer-events-auto">
@@ -733,9 +765,9 @@ export default function App() {
               open={toast.open}
               title={toast.title}
               description={toast.description}
-              background={isDark ? '#0b1220' : '#ffffff'}
-              color={isDark ? '#f8fafc' : '#0f172a'}
-              fuseColor={isDark ? '#2dd4bf' : '#0d9488'}
+              background={isDark ? '#0f1012' : '#ffffff'}
+              color={isDark ? '#fafafa' : '#09090b'}
+              fuseColor={isDark ? '#38bdf8' : '#09090b'}
               duration={3400}
               onClose={() => setToast((t) => ({ ...t, open: false }))}
             />

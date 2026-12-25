@@ -33,6 +33,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.remove('dark', 'light');
     root.classList.add(theme);
+    root.dataset.theme = theme;
     root.style.colorScheme = theme;
     try {
       localStorage.setItem(STORAGE_KEY, theme);

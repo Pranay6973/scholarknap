@@ -1,53 +1,114 @@
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "JetBrains Mono", ui-monospace, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
-:root,
-html.dark {
-  color-scheme: dark;
-  --sk-bg: #080b10;
-  --sk-surface: #0e131b;
-  --sk-surface-muted: #141b26;
-  --sk-border: rgba(148, 163, 184, 0.14);
-  --sk-border-strong: rgba(148, 163, 184, 0.24);
-  --sk-text: #f8fafc;
-  --sk-text-muted: #94a3b8;
-  --sk-accent: #10b981;
-  --sk-accent-ink: #022c22;
+/* Core layout dimensions */
+:root {
+  --ui-sidebar-w: 64px;
 }
 
-html.light {
+html[data-sidebar="expanded"] {
+  --ui-sidebar-w: 240px;
+}
+
+html[data-sidebar="collapsed"] {
+  --ui-sidebar-w: 64px;
+}
+
+/* Dark theme tokens (Obsidian / Pitch Zinc technical system) */
+:root,
+html.dark,
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --ui-bg: #08090a;
+  --ui-surface: #0f1012;
+  --ui-surface-2: #18181b;
+  --ui-border: rgba(255, 255, 255, 0.16);
+  --ui-border-subtle: rgba(255, 255, 255, 0.08);
+  --ui-ink: #fafafa;
+  --ui-muted: #a1a1aa;
+  --ui-faint: #71717a;
+  --ui-btn-bg: #fafafa;
+  --ui-btn-fg: #09090b;
+  --ui-btn-hover: #e4e4e7;
+  --ui-code-bg: #050507;
+  --ui-code-fg: #f4f4f5;
+  --ui-info-bg: rgba(56, 189, 248, 0.08);
+  --ui-info-border: rgba(56, 189, 248, 0.36);
+  --ui-info-fg: #38bdf8;
+  --ui-warn-bg: rgba(245, 158, 11, 0.1);
+  --ui-warn-border: rgba(245, 158, 11, 0.38);
+  --ui-warn-fg: #fbbf24;
+  --ui-bracket-color: rgba(255, 255, 255, 0.65);
+
+  /* Legacy alias tokens used across chart/component props */
+  --sk-bg: var(--ui-bg);
+  --sk-surface: var(--ui-surface);
+  --sk-surface-muted: var(--ui-surface-2);
+  --sk-border: var(--ui-border);
+  --sk-border-strong: rgba(255, 255, 255, 0.28);
+  --sk-text: var(--ui-ink);
+  --sk-text-muted: var(--ui-muted);
+  --sk-accent: #38bdf8;
+  --sk-accent-ink: #08090a;
+}
+
+/* Light theme tokens (Stark architectural paper system) */
+html.light,
+html[data-theme="light"] {
   color-scheme: light;
-  --sk-bg: #f7f7f5;
-  --sk-surface: #ffffff;
-  --sk-surface-muted: #f2f2ef;
-  --sk-border: #e5e5e0;
-  --sk-border-strong: #d4d4cd;
-  --sk-text: #111827;
-  --sk-text-muted: #52525b;
-  --sk-accent: #0f766e;
-  --sk-accent-ink: #ffffff;
+  --ui-bg: #fafafa;
+  --ui-surface: #ffffff;
+  --ui-surface-2: #f4f4f5;
+  --ui-border: rgba(9, 9, 11, 0.18);
+  --ui-border-subtle: rgba(9, 9, 11, 0.09);
+  --ui-ink: #09090b;
+  --ui-muted: #52525b;
+  --ui-faint: #71717a;
+  --ui-btn-bg: #09090b;
+  --ui-btn-fg: #fafafa;
+  --ui-btn-hover: #27272a;
+  --ui-code-bg: #09090b;
+  --ui-code-fg: #fafafa;
+  --ui-info-bg: rgba(14, 165, 233, 0.08);
+  --ui-info-border: rgba(14, 165, 233, 0.42);
+  --ui-info-fg: #0369a1;
+  --ui-warn-bg: rgba(217, 119, 6, 0.08);
+  --ui-warn-border: rgba(217, 119, 6, 0.4);
+  --ui-warn-fg: #b45309;
+  --ui-bracket-color: rgba(9, 9, 11, 0.65);
+
+  --sk-bg: var(--ui-bg);
+  --sk-surface: var(--ui-surface);
+  --sk-surface-muted: var(--ui-surface-2);
+  --sk-border: var(--ui-border);
+  --sk-border-strong: rgba(9, 9, 11, 0.34);
+  --sk-text: var(--ui-ink);
+  --sk-text-muted: var(--ui-muted);
+  --sk-accent: #09090b;
+  --sk-accent-ink: #fafafa;
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
     scroll-padding-top: 96px;
-    background-color: var(--sk-bg);
+    background-color: var(--ui-bg);
+    color: var(--ui-ink);
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: var(--sk-bg);
-    color: var(--sk-text);
+    background-color: var(--ui-bg);
+    color: var(--ui-ink);
     overflow-x: hidden;
-    transition: background-color 0.28s ease, color 0.28s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   .tabular-nums {
@@ -55,27 +116,117 @@ html.light {
   }
 }
 
-/* Crisp editorial architectural dot texture (subtle, crafted — zero neon AI blobs) */
-.sk-editorial-bg {
-  background-size: 28px 28px;
+/* Signature architectural dashed borders & dividers */
+.ui-dashed {
+  border: 1px dashed var(--ui-border);
 }
 
-html.light .sk-editorial-bg {
-  background-color: #f7f7f5;
+.ui-divider-b {
+  border-bottom: 1px dashed var(--ui-border);
+}
+
+.ui-divider-t {
+  border-top: 1px dashed var(--ui-border);
+}
+
+/* Crisp 4-corner L-brackets drawn with pure CSS gradients */
+.ui-brackets {
+  position: relative;
   background-image:
-    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(15, 118, 110, 0.055), transparent 70%),
-    radial-gradient(#d6d3d1 0.85px, transparent 0.85px);
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color));
+  background-repeat: no-repeat;
+  background-size:
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%;
 }
 
-html.dark .sk-editorial-bg {
-  background-color: #080b10;
+/* Boxed high-contrast hero headline lines */
+.ui-hero-line {
+  background-color: var(--ui-ink);
+  color: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+}
+
+html.dark .ui-hero-line {
+  background-color: #fafafa;
+  color: #09090b;
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+html.light .ui-hero-line {
+  background-color: #09090b;
+  color: #fafafa;
+  border-color: rgba(9, 9, 11, 0.25);
+}
+
+/* Architectural grid & mesh layers (zero blurry neon blobs) */
+.ui-hero-bg-layer {
+  background-size: 44px 44px;
+}
+
+html.dark .ui-hero-bg-layer {
   background-image:
-    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.09), transparent 70%),
-    radial-gradient(rgba(148, 163, 184, 0.14) 0.8px, transparent 0.8px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 45%, transparent 100%);
 }
 
-/* Subtle tasteful page-enter & card motion in BOTH Light & Dark modes */
-@keyframes sk-rise-in {
+html.light .ui-hero-bg-layer {
+  background-image:
+    linear-gradient(to right, rgba(9, 9, 11, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.055) 1px, transparent 1px);
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, #000 45%, transparent 100%);
+}
+
+.ui-mesh-band {
+  background-size: 32px 32px;
+}
+
+html.dark .ui-mesh-band {
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px);
+}
+
+html.light .ui-mesh-band {
+  background-image:
+    radial-gradient(rgba(9, 9, 11, 0.08) 1px, transparent 1px);
+}
+
+/* Pure CSS subtle grain overlay (zero external network fetch) */
+.ui-noise-layer {
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Sharp tactile button feel */
+.ui-btn {
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.ui-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cta-dash-mono {
+  stroke: var(--ui-border);
+}
+
+/* Hero entrance animation */
+@keyframes hero-enter-anim {
   from {
     opacity: 0;
     transform: translateY(10px);
@@ -86,53 +237,126 @@ html.dark .sk-editorial-bg {
   }
 }
 
+.hero-enter {
+  animation: hero-enter-anim 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* View transition */
+@keyframes sk-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .sk-view-enter {
-  animation: sk-rise-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sk-rise-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-enter,
   .sk-view-enter {
     animation: none;
   }
 }
 
-/* Crisp fintech panel styling */
+/* Panel styling snapped to architectural dashed + bracket craft */
 .sk-panel {
-  background-color: var(--sk-surface);
-  border: 1px solid var(--sk-border);
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s ease,
-    border-color 0.22s ease;
+  background-color: var(--ui-surface) !important;
+  border: 1px dashed var(--ui-border) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+  background-image:
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color)),
+    linear-gradient(var(--ui-bracket-color), var(--ui-bracket-color));
+  background-repeat: no-repeat;
+  background-size:
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px,
+    10px 1.5px, 1.5px 10px;
+  background-position:
+    0 0, 0 0,
+    100% 0, 100% 0,
+    0 100%, 0 100%,
+    100% 100%, 100% 100%;
 }
 
-html.light .sk-panel {
-  box-shadow:
-    0 1px 2px rgba(17, 24, 39, 0.04),
-    0 8px 24px -16px rgba(17, 24, 39, 0.12);
+.sk-panel:hover {
+  border-color: var(--sk-border-strong) !important;
 }
 
-html.light .sk-panel:hover {
-  border-color: var(--sk-border-strong);
-  box-shadow:
-    0 2px 4px rgba(17, 24, 39, 0.05),
-    0 14px 30px -18px rgba(17, 24, 39, 0.16);
+/* Crisp sharp geometry on inner workspace inputs/sub-cards */
+.sk-panel .rounded-2xl,
+.sk-panel .rounded-xl {
+  border-radius: 2px !important;
 }
 
-html.dark .sk-panel {
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.03) inset,
-    0 14px 32px -20px rgba(0, 0, 0, 0.65);
+.sk-panel input,
+.sk-panel select,
+.sk-panel textarea {
+  border-radius: 2px !important;
+  font-family: var(--font-mono);
 }
 
-html.dark .sk-panel:hover {
-  border-color: var(--sk-border-strong);
+.sk-panel input[type="text"],
+.sk-panel input[type="number"],
+.sk-panel input[type="email"],
+.sk-panel input[type="password"],
+.sk-panel select,
+.sk-panel textarea {
+  background-color: var(--ui-bg);
+  border-color: var(--ui-border);
+  color: var(--ui-ink);
 }
 
-/* Scrollbars */
+.sk-panel input:focus,
+.sk-panel select:focus,
+.sk-panel textarea:focus {
+  border-color: var(--ui-ink) !important;
+}
+
+/* Subtle global backdrop for authenticated workspace */
+.sk-editorial-bg {
+  background-color: var(--ui-bg);
+  background-size: 40px 40px;
+}
+
+html.dark .sk-editorial-bg {
+  background-image:
+    radial-gradient(60% 40% at 50% 0%, rgba(56, 189, 248, 0.06), transparent 72%),
+    radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+}
+
+html.light .sk-editorial-bg {
+  background-image:
+    radial-gradient(60% 40% at 50% 0%, rgba(14, 165, 233, 0.045), transparent 72%),
+    radial-gradient(rgba(9, 9, 11, 0.07) 1px, transparent 1px);
+}
+
+/* Scrollbar utilities */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -140,26 +364,26 @@ html.dark .sk-panel:hover {
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
-  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 2px;
 }
 
 html.light ::-webkit-scrollbar-thumb {
-  background: rgba(15, 23, 42, 0.18);
-  border-radius: 999px;
+  background: rgba(9, 9, 11, 0.18);
+  border-radius: 2px;
 }
 
 html.dark ::selection {
-  background: rgba(16, 185, 129, 0.28);
-  color: #ecfdf5;
+  background: #fafafa;
+  color: #09090b;
 }
 
 html.light ::selection {
-  background: rgba(15, 118, 110, 0.16);
-  color: #042f2e;
+  background: #09090b;
+  color: #fafafa;
 }
 
 :focus-visible {
-  outline: 2px solid var(--sk-accent);
+  outline: 2px solid var(--ui-ink);
   outline-offset: 2px;
 }

@@ -1,11 +1,7 @@
 import { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, CheckCircle2, Moon, Search, Sun } from 'lucide-react';
-import BorderGlow from '@/components/reactbits/BorderGlow';
-import GlideSelect from '@/components/reactbits/GlideSelect';
-import LatticeLoader from '@/components/reactbits/LatticeLoader';
-import RubberSegment from '@/components/reactbits/RubberSegment';
-import SpecularButton from '@/components/reactbits/SpecularButton';
+import { ArrowLeft, ArrowRight, Check, Moon, Search, Sun } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { SiteFooter } from '@/components/SiteFooter';
 import { US_STATES } from '@/data/constants';
 import { loadMajorsForCollege, searchColleges } from '@/lib/gradbuddyClient';
 import { defaultTagsForDivision } from '@/lib/shareState';
@@ -123,401 +119,407 @@ export function OnboardingPage({
   }
 
   const inputCls =
-    'w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-teal-500 transition-colors';
+    'w-full rounded-[2px] border border-[var(--ui-border)] bg-[var(--ui-bg)] px-3.5 py-2.5 font-mono text-xs sm:text-sm text-[var(--ui-ink)] placeholder:text-[var(--ui-faint)] outline-none focus:border-[var(--ui-ink)] transition-colors';
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <header className="px-4 sm:px-6 lg:px-8 h-16 max-w-5xl w-full mx-auto flex items-center justify-between">
-        <BrandLogo size={34} />
-        <div className="flex items-center gap-2.5">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-amber-300 cursor-pointer shadow-sm"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-          >
-            Sign out
-          </button>
+    <div className="min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-ink)]">
+      <header className="h-16 md:h-20 ui-divider-b bg-[var(--ui-bg)]/90 backdrop-blur-md">
+        <div className="h-full w-full px-4 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <BrandLogo size={22} />
+            <span className="hidden sm:inline-flex items-center gap-1.5 ui-dashed bg-[var(--ui-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--ui-muted)]">
+              <span>Onboarding</span>
+              <span className="text-[var(--ui-faint)]">/</span>
+              <span className="text-[var(--ui-ink)]">Step 0{step}</span>
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="ui-btn ui-dashed flex h-9 w-9 items-center justify-center bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="ui-btn ui-dashed bg-[var(--ui-bg)] px-3 h-9 font-mono text-xs text-[var(--ui-muted)] hover:text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer"
+            >
+              Sign out
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-8">
-        <div className="w-full max-w-2xl space-y-6">
-          {/* Progress indicator */}
-          <div className="flex items-center justify-between gap-2 px-1">
+      <main className="relative flex-1 flex items-center justify-center px-4 py-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="ui-hero-bg-layer absolute inset-0" />
+          <div className="ui-noise-layer absolute inset-0" />
+        </div>
+
+        <div className="relative z-10 w-full max-w-2xl space-y-6">
+          {/* Stepper Bar */}
+          <div className="grid grid-cols-3 gap-2 font-mono text-xs">
             {[
-              { n: 1, label: 'Student Profile' },
-              { n: 2, label: 'Target School' },
-              { n: 3, label: 'Real Budget' },
+              { n: 1, label: '01 Profile' },
+              { n: 2, label: '02 School' },
+              { n: 3, label: '03 Budget' },
             ].map((s) => (
-              <div key={s.n} className="flex items-center gap-2 flex-1">
-                <div
-                  className={`h-8 w-8 rounded-full flex items-center justify-center text-xs font-mono font-bold transition-all shrink-0 ${
-                    step > s.n
-                      ? 'bg-teal-600 dark:bg-teal-400 text-white dark:text-slate-950'
-                      : step === s.n
-                        ? 'bg-teal-500/20 border-2 border-teal-600 dark:border-teal-400 text-teal-700 dark:text-teal-300'
-                        : 'bg-slate-200 dark:bg-slate-800 text-slate-500'
-                  }`}
-                >
-                  {step > s.n ? <CheckCircle2 className="w-4 h-4" /> : s.n}
-                </div>
-                <span className="text-xs font-medium text-slate-700 dark:text-slate-300 hidden sm:inline">
-                  {s.label}
-                </span>
-                {s.n < 3 && <div className="flex-1 h-px bg-slate-300 dark:bg-slate-800" />}
+              <div
+                key={s.n}
+                className={`flex items-center justify-between px-3 py-2 border border-dashed ${
+                  step === s.n
+                    ? 'border-[var(--ui-ink)] bg-[var(--ui-btn-bg)] text-[var(--ui-btn-fg)] font-semibold'
+                    : step > s.n
+                      ? 'border-emerald-500/45 bg-emerald-500/10 text-emerald-500'
+                      : 'border-[var(--ui-border)] bg-[var(--ui-surface)] text-[var(--ui-faint)]'
+                }`}
+              >
+                <span>{s.label}</span>
+                {step > s.n && <Check className="h-3.5 w-3.5" />}
               </div>
             ))}
           </div>
 
-          <BorderGlow
-            glowColor="166 58 34"
-            backgroundColor={isDark ? '#0e131b' : '#ffffff'}
-            borderRadius={24}
-            colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
-            fillOpacity={isDark ? 0.18 : 0.05}
-            className="!overflow-visible"
-          >
-            <div className="p-6 sm:p-8 space-y-6">
-              {step === 1 && (
-                <div className="space-y-5">
-                  <div>
-                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-                      Welcome, {userName.split(' ')[0]}!
-                    </h1>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                      Tell us your real student status so we can pull accurate federal loan rules and state residency data.
-                    </p>
+          <div className="bg-[var(--ui-surface)] ui-dashed ui-brackets p-6 sm:p-8 space-y-6">
+            {step === 1 && (
+              <div className="space-y-5">
+                <div className="border-b border-dashed border-[var(--ui-border)] pb-4">
+                  <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-info-fg)] mb-1">
+                    STEP 01 · STUDENT PROFILE
+                  </div>
+                  <h1 className="font-mono text-xl sm:text-2xl font-semibold text-[var(--ui-ink)]">
+                    Welcome, {userName.split(' ')[0]}.
+                  </h1>
+                  <p className="text-xs sm:text-sm text-[var(--ui-muted)] mt-1">
+                    Tell us your real student status so we apply accurate federal loan caps and residency rules.
+                  </p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)]">
+                    Current Division
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {[
+                      { value: 'high-school' as const, label: 'Middle / High School' },
+                      { value: 'college' as const, label: 'College / University' },
+                    ].map((opt) => (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setDivision(opt.value)}
+                        className={`ui-btn py-2.5 px-3 font-mono text-xs cursor-pointer ${
+                          division === opt.value
+                            ? 'bg-[var(--ui-btn-bg)] text-[var(--ui-btn-fg)] font-semibold'
+                            : 'ui-dashed bg-[var(--ui-bg)] text-[var(--ui-muted)] hover:text-[var(--ui-ink)]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="ob-state" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)]">
+                      Home State
+                    </label>
+                    <select
+                      id="ob-state"
+                      value={homeState}
+                      onChange={(e) => setHomeState(e.target.value)}
+                      className={inputCls}
+                    >
+                      {US_STATES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
-                  <div className="space-y-2">
-                    <div className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      Current Division
-                    </div>
-                    <RubberSegment
-                      aria-label="Student division"
-                      items={[
-                        { value: 'high-school', label: 'Middle / High School' },
-                        { value: 'college', label: 'College / University' },
-                      ]}
-                      value={division}
-                      onChange={(v) => setDivision(v as 'high-school' | 'college')}
-                      trackColor={isDark ? 'rgba(15, 23, 42, 0.9)' : '#e2e8f0'}
-                      thumbColor={isDark ? '#2dd4bf' : '#0d9488'}
-                      textColor={isDark ? '#cbd5e1' : '#334155'}
-                      activeTextColor={isDark ? '#041214' : '#ffffff'}
-                      size="md"
-                      radius={12}
+                  <div className="space-y-1.5">
+                    <label htmlFor="ob-degree" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)]">
+                      Degree Goal
+                    </label>
+                    <select
+                      id="ob-degree"
+                      value={degreeType}
+                      onChange={(e) => setDegreeType(e.target.value as DegreeType)}
+                      className={inputCls}
+                    >
+                      <option value="bachelors">Bachelor&apos;s (4 yr)</option>
+                      <option value="associates">Associate&apos;s (2 yr)</option>
+                      <option value="masters">Master&apos;s (2 yr)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {step === 2 && (
+              <div className="space-y-5">
+                <div className="border-b border-dashed border-[var(--ui-border)] pb-4">
+                  <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-info-fg)] mb-1">
+                    STEP 02 · LIVE IPEDS DIRECTORY
+                  </div>
+                  <h2 className="font-mono text-xl sm:text-2xl font-semibold text-[var(--ui-ink)]">
+                    Choose a real U.S. college
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[var(--ui-muted)] mt-1">
+                    Loaded live from plan.gradbuddy.io ({colleges.length.toLocaleString()} institutions).
+                  </p>
+                </div>
+
+                {collegesLoading && (
+                  <div className="py-4 font-mono text-xs text-[var(--ui-muted)] text-center ui-dashed bg-[var(--ui-bg)]">
+                    Loading live college directory…
+                  </div>
+                )}
+
+                {collegesError && (
+                  <div className="border border-amber-500/40 bg-amber-500/10 p-4 font-mono text-xs text-amber-500 flex items-center justify-between gap-3">
+                    <span>{collegesError}</span>
+                    <button
+                      type="button"
+                      onClick={onRetryColleges}
+                      className="underline font-semibold shrink-0 cursor-pointer"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                )}
+
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2 rounded-[2px] border border-[var(--ui-border)] bg-[var(--ui-bg)] px-3.5 py-2.5 focus-within:border-[var(--ui-ink)]">
+                    <Search className="w-4 h-4 text-[var(--ui-faint)] shrink-0" />
+                    <input
+                      type="text"
+                      value={collegeQuery}
+                      onChange={(e) => setCollegeQuery(e.target.value)}
+                      placeholder="Search by school name, city, or state…"
+                      className="w-full bg-transparent font-mono text-xs sm:text-sm text-[var(--ui-ink)] placeholder:text-[var(--ui-faint)] outline-none"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label htmlFor="ob-state" className="block text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Home State
-                      </label>
-                      <select
-                        id="ob-state"
-                        value={homeState}
-                        onChange={(e) => setHomeState(e.target.value)}
-                        className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-teal-500 transition-colors"
-                      >
-                        {US_STATES.map((s) => (
-                          <option key={s} value={s}>{s}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Degree Goal
+                  {selectedCollege && (
+                    <div className="border border-emerald-500/45 bg-emerald-500/10 px-4 py-3 flex items-center justify-between gap-2">
+                      <div>
+                        <div className="font-mono text-xs sm:text-sm font-semibold text-[var(--ui-ink)]">
+                          {selectedCollege.name}
+                        </div>
+                        <div className="text-[11px] font-mono text-[var(--ui-muted)]">
+                          {selectedCollege.city}, {selectedCollege.state} · {selectedCollege.sector} · IPEDS #{selectedCollege.unit_id}
+                        </div>
                       </div>
-                      <GlideSelect
-                        ariaLabel="Degree goal"
-                        options={[
-                          { value: 'bachelors', label: "Bachelor's (4 yr)" },
-                          { value: 'associates', label: "Associate's (2 yr)" },
-                          { value: 'masters', label: "Master's (2 yr)" },
-                        ]}
-                        value={degreeType}
-                        onChange={(v) => setDegreeType(v as DegreeType)}
-                        accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-                        surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-                        highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-                        textColor={isDark ? '#f1f5f9' : '#0f172a'}
-                        size="md"
-                        radius={10}
-                        menuWidth={220}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div className="space-y-5">
-                  <div>
-                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                      Choose a real U.S. college
-                    </h2>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                      Powered live by the GradBuddy IPEDS directory ({colleges.length.toLocaleString()} institutions loaded).
-                    </p>
-                  </div>
-
-                  {collegesLoading && (
-                    <div className="flex justify-center py-4">
-                      <LatticeLoader label="Loading live colleges" color={isDark ? '#2dd4bf' : '#0d9488'} cellSize={5} gap={3} />
-                    </div>
-                  )}
-
-                  {collegesError && (
-                    <div className="rounded-xl border border-amber-300 dark:border-amber-500/40 bg-amber-50 dark:bg-amber-500/10 p-4 text-xs text-amber-800 dark:text-amber-200 flex items-center justify-between gap-3">
-                      <span>{collegesError}</span>
                       <button
                         type="button"
-                        onClick={onRetryColleges}
-                        className="font-semibold underline shrink-0 cursor-pointer"
+                        onClick={() => setSelectedCollege(null)}
+                        className="font-mono text-xs underline text-[var(--ui-ink)] cursor-pointer shrink-0"
                       >
-                        Retry
+                        Change
                       </button>
                     </div>
                   )}
 
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/90 px-3.5 py-2.5 focus-within:border-teal-500">
-                      <Search className="w-4 h-4 text-slate-400" />
-                      <input
-                        type="text"
-                        value={collegeQuery}
-                        onChange={(e) => setCollegeQuery(e.target.value)}
-                        placeholder="Search by school name, city, or state…"
-                        className="w-full bg-transparent text-sm text-slate-900 dark:text-white outline-none"
-                      />
-                    </div>
-
-                    {selectedCollege && (
-                      <div className="rounded-xl border border-teal-500/40 bg-teal-50 dark:bg-teal-500/10 px-4 py-3 flex items-center justify-between gap-2">
-                        <div>
-                          <div className="text-sm font-semibold text-teal-900 dark:text-teal-200">
-                            {selectedCollege.name}
-                          </div>
-                          <div className="text-[11px] font-mono text-teal-700 dark:text-teal-300">
-                            {selectedCollege.city}, {selectedCollege.state} · {selectedCollege.sector} · IPEDS #{selectedCollege.unit_id}
-                          </div>
-                        </div>
+                  {!selectedCollege && matches.length > 0 && (
+                    <div className="max-h-56 overflow-y-auto border border-dashed border-[var(--ui-border)] bg-[var(--ui-bg)] divide-y divide-[var(--ui-border-subtle)]">
+                      {matches.map((c) => (
                         <button
+                          key={c.unit_id}
                           type="button"
-                          onClick={() => setSelectedCollege(null)}
-                          className="text-xs underline text-teal-700 dark:text-teal-300 cursor-pointer"
+                          onClick={() => void pickCollege(c)}
+                          className="w-full px-4 py-2.5 text-left hover:bg-[var(--ui-surface-2)] transition-colors cursor-pointer"
                         >
-                          Change
+                          <div className="font-mono text-xs font-medium text-[var(--ui-ink)]">{c.name}</div>
+                          <div className="text-[10.5px] font-mono text-[var(--ui-faint)]">
+                            {c.city}, {c.state} · {c.sector}
+                          </div>
                         </button>
-                      </div>
-                    )}
-
-                    {!selectedCollege && matches.length > 0 && (
-                      <div className="max-h-56 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/70">
-                        {matches.map((c) => (
-                          <button
-                            key={c.unit_id}
-                            type="button"
-                            onClick={() => void pickCollege(c)}
-                            className="w-full px-4 py-2.5 text-left hover:bg-teal-50 dark:hover:bg-teal-500/10 transition-colors cursor-pointer"
-                          >
-                            <div className="text-sm font-medium text-slate-900 dark:text-white">{c.name}</div>
-                            <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                              {c.city}, {c.state} · {c.sector}
-                            </div>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {selectedCollege && (
-                    <div className="space-y-1.5">
-                      <div className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                        Target Major
-                      </div>
-                      {loadingMajors ? (
-                        <div className="py-2 text-xs text-slate-500">Loading real majors from GradBuddy…</div>
-                      ) : majorError ? (
-                        <div className="text-xs text-rose-600 dark:text-rose-300">{majorError}</div>
-                      ) : (
-                        <select
-                          aria-label="Target major"
-                          value={selectedMajorCip}
-                          onChange={(e) => {
-                            const found = majors.find((m) => m.cip_code === e.target.value);
-                            setSelectedMajorCip(e.target.value);
-                            setSelectedMajorName(found?.name ?? '');
-                          }}
-                          className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/90 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white outline-none focus:border-teal-500 transition-colors"
-                        >
-                          {majors.slice(0, 120).map((m) => (
-                            <option key={m.cip_code} value={m.cip_code}>
-                              {m.name}
-                            </option>
-                          ))}
-                        </select>
-                      )}
+                      ))}
                     </div>
                   )}
                 </div>
-              )}
 
-              {step === 3 && (
-                <div className="space-y-5">
-                  <div>
-                    <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                      Enter your real baseline numbers
-                    </h2>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                      These stay private on your device and are only sent to plan.gradbuddy.io to compute your plan.
-                    </p>
+                {selectedCollege && (
+                  <div className="space-y-1.5">
+                    <label htmlFor="ob-major" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)]">
+                      Target Major
+                    </label>
+                    {loadingMajors ? (
+                      <div className="py-2 font-mono text-xs text-[var(--ui-faint)]">Loading real majors from GradBuddy…</div>
+                    ) : majorError ? (
+                      <div className="font-mono text-xs text-rose-500">{majorError}</div>
+                    ) : (
+                      <select
+                        id="ob-major"
+                        aria-label="Target major"
+                        value={selectedMajorCip}
+                        onChange={(e) => {
+                          const found = majors.find((m) => m.cip_code === e.target.value);
+                          setSelectedMajorCip(e.target.value);
+                          setSelectedMajorName(found?.name ?? '');
+                        }}
+                        className={inputCls}
+                      >
+                        {majors.slice(0, 120).map((m) => (
+                          <option key={m.cip_code} value={m.cip_code}>
+                            {m.name}
+                          </option>
+                        ))}
+                      </select>
+                    )}
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="sm:col-span-2">
-                      <label htmlFor="ob-income" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Annual Household Income ($ USD) *
-                      </label>
-                      <input
-                        id="ob-income"
-                        type="number"
-                        min={0}
-                        max={2000000}
-                        value={familyIncome}
-                        onChange={(e) => setFamilyIncome(e.target.value)}
-                        placeholder="Enter exact or estimated amount"
-                        className={`${inputCls} font-mono`}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="ob-parent" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Parent Contribution / yr ($)
-                      </label>
-                      <input
-                        id="ob-parent"
-                        type="number"
-                        min={0}
-                        value={parentContribution}
-                        onChange={(e) => setParentContribution(e.target.value)}
-                        className={`${inputCls} font-mono`}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="ob-work" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Student Work Income / yr ($)
-                      </label>
-                      <input
-                        id="ob-work"
-                        type="number"
-                        min={0}
-                        value={workContribution}
-                        onChange={(e) => setWorkContribution(e.target.value)}
-                        className={`${inputCls} font-mono`}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="ob-hours" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                        Scholarship Application Hours
-                      </label>
-                      <input
-                        id="ob-hours"
-                        type="number"
-                        min={0}
-                        max={80}
-                        value={hoursBudget}
-                        onChange={(e) => setHoursBudget(e.target.value)}
-                        className={`${inputCls} font-mono`}
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="text-xs font-medium text-slate-700 dark:text-slate-300">Housing</div>
-                      <GlideSelect
-                        ariaLabel="Housing"
-                        options={[
-                          { value: 'on_campus', label: 'On-Campus' },
-                          { value: 'off_campus_not_with_family', label: 'Off-Campus' },
-                          { value: 'off_campus_with_family', label: 'With Family' },
-                        ]}
-                        value={housing}
-                        onChange={(v) => setHousing(v as HousingOption)}
-                        accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-                        surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-                        highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-                        textColor={isDark ? '#f1f5f9' : '#0f172a'}
-                        size="md"
-                        radius={10}
-                        menuWidth={200}
-                      />
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {formError && (
-                <div className="rounded-xl border border-rose-300 dark:border-rose-500/40 bg-rose-50 dark:bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200">
-                  {formError}
-                </div>
-              )}
-
-              {/* Stepper Buttons */}
-              <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  disabled={step === 1}
-                  onClick={() => setStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3) : s))}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
-                >
-                  <ArrowLeft className="w-4 h-4" />
-                  Back
-                </button>
-
-                {step < 3 ? (
-                  <SpecularButton
-                    size="sm"
-                    tint={isDark ? '#14b8a6' : '#0d9488'}
-                    tintOpacity={isDark ? 0.34 : 0.94}
-                    textColor="#ffffff"
-                    radius={999}
-                    onClick={() => {
-                      setFormError('');
-                      if (step === 2 && !selectedCollege) {
-                        setFormError('Select a real college to continue.');
-                        return;
-                      }
-                      setStep((s) => (s + 1) as 1 | 2 | 3);
-                    }}
-                  >
-                    Continue <ArrowRight className="w-4 h-4" />
-                  </SpecularButton>
-                ) : (
-                  <SpecularButton
-                    size="sm"
-                    tint={isDark ? '#14b8a6' : '#0d9488'}
-                    tintOpacity={isDark ? 0.34 : 0.94}
-                    textColor="#ffffff"
-                    radius={999}
-                    onClick={finishSetup}
-                  >
-                    Open My Workspace <ArrowRight className="w-4 h-4" />
-                  </SpecularButton>
                 )}
               </div>
+            )}
+
+            {step === 3 && (
+              <div className="space-y-5">
+                <div className="border-b border-dashed border-[var(--ui-border)] pb-4">
+                  <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-info-fg)] mb-1">
+                    STEP 03 · REAL BASELINE BUDGET
+                  </div>
+                  <h2 className="font-mono text-xl sm:text-2xl font-semibold text-[var(--ui-ink)]">
+                    Enter your real numbers
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[var(--ui-muted)] mt-1">
+                    Stored locally in your browser. Only sent to plan.gradbuddy.io when you calculate a plan.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="sm:col-span-2">
+                    <label htmlFor="ob-income" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)] mb-1.5">
+                      Annual Household Income ($ USD) *
+                    </label>
+                    <input
+                      id="ob-income"
+                      type="number"
+                      min={0}
+                      max={2000000}
+                      value={familyIncome}
+                      onChange={(e) => setFamilyIncome(e.target.value)}
+                      placeholder="Enter exact or estimated amount"
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ob-parent" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)] mb-1.5">
+                      Parent Contribution / yr ($)
+                    </label>
+                    <input
+                      id="ob-parent"
+                      type="number"
+                      min={0}
+                      value={parentContribution}
+                      onChange={(e) => setParentContribution(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ob-work" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)] mb-1.5">
+                      Student Work Income / yr ($)
+                    </label>
+                    <input
+                      id="ob-work"
+                      type="number"
+                      min={0}
+                      value={workContribution}
+                      onChange={(e) => setWorkContribution(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="ob-hours" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)] mb-1.5">
+                      Scholarship Hours Budget
+                    </label>
+                    <input
+                      id="ob-hours"
+                      type="number"
+                      min={0}
+                      max={80}
+                      value={hoursBudget}
+                      onChange={(e) => setHoursBudget(e.target.value)}
+                      className={inputCls}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="ob-housing" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)]">
+                      Housing
+                    </label>
+                    <select
+                      id="ob-housing"
+                      value={housing}
+                      onChange={(e) => setHousing(e.target.value as HousingOption)}
+                      className={inputCls}
+                    >
+                      <option value="on_campus">On-Campus</option>
+                      <option value="off_campus_not_with_family">Off-Campus</option>
+                      <option value="off_campus_with_family">With Family</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {formError && (
+              <div
+                role="alert"
+                className="border border-rose-500/40 bg-rose-500/10 px-3.5 py-2.5 font-mono text-xs text-rose-500"
+              >
+                {formError}
+              </div>
+            )}
+
+            {/* Navigation Buttons */}
+            <div className="flex items-center justify-between pt-4 border-t border-dashed border-[var(--ui-border)]">
+              <button
+                type="button"
+                disabled={step === 1}
+                onClick={() => setStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3) : s))}
+                className="ui-btn inline-flex items-center gap-1.5 ui-dashed bg-[var(--ui-bg)] px-4 py-2 font-mono text-xs text-[var(--ui-ink)] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back</span>
+              </button>
+
+              {step < 3 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormError('');
+                    if (step === 2 && !selectedCollege) {
+                      setFormError('Select a real college to continue.');
+                      return;
+                    }
+                    setStep((s) => (s + 1) as 1 | 2 | 3);
+                  }}
+                  className="ui-btn inline-flex items-center gap-1.5 bg-[var(--ui-btn-bg)] px-5 py-2 font-mono text-xs font-semibold text-[var(--ui-btn-fg)] hover:bg-[var(--ui-btn-hover)] cursor-pointer"
+                >
+                  <span>Continue</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={finishSetup}
+                  className="ui-btn inline-flex items-center gap-1.5 bg-[var(--ui-btn-bg)] px-5 py-2 font-mono text-xs font-semibold text-[var(--ui-btn-fg)] hover:bg-[var(--ui-btn-hover)] cursor-pointer"
+                >
+                  <span>Open My Workspace</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
-          </BorderGlow>
+          </div>
         </div>
       </main>
+
+      <SiteFooter mode="public" />
     </div>
   );
 }
