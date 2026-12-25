@@ -13,7 +13,6 @@ import {
 import { Calendar, Code2, ExternalLink, Lock, Plus, Sparkles, Trash2, Unlock, Upload } from 'lucide-react';
 import ActivityRibbon from '@/components/reactbits/ActivityRibbon';
 import ElasticSlider from '@/components/reactbits/ElasticSlider';
-import GlideSelect from '@/components/reactbits/GlideSelect';
 import RubberSegment from '@/components/reactbits/RubberSegment';
 import SpotlightCard from '@/components/reactbits/SpotlightCard';
 import SpringCheck from '@/components/reactbits/SpringCheck';
@@ -435,21 +434,26 @@ export function KnapsackLabView({
             />
           </div>
 
-          <div className="space-y-1">
-            <div className="text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400">Category</div>
-            <GlideSelect
-              ariaLabel="Scholarship category"
-              options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+          <div>
+            <label
+              htmlFor="sch-category"
+              className="block text-[11px] font-mono uppercase text-slate-500 dark:text-slate-400 mb-1"
+            >
+              Category
+            </label>
+            <select
+              id="sch-category"
+              aria-label="Scholarship category"
               value={category}
-              onChange={(v) => setCategory(v as ScholarshipItem['category'])}
-              accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-              surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-              highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-              textColor={isDark ? '#f1f5f9' : '#0f172a'}
-              size="sm"
-              radius={10}
-              menuWidth={190}
-            />
+              onChange={(e) => setCategory(e.target.value as ScholarshipItem['category'])}
+              className={`${inputCls} cursor-pointer`}
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c} className="bg-[var(--ui-bg)] text-[var(--ui-ink)]">
+                  {c}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>
