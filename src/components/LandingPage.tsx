@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Activity,
   ArrowRight,
@@ -203,8 +203,36 @@ const CLI_SNIPPETS = [
   { label: 'Run Tests', cmd: 'npm test && npm run typecheck' },
 ] as const;
 
+const HERO_LINE_1 = 'College funding with math.';
+const HERO_LINE_2 = 'Pack every hour, cut debt.';
+const TOTAL_HERO_CHARS = HERO_LINE_1.length + HERO_LINE_2.length;
+
 export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [typedCount, setTypedCount] = useState(() => {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      return TOTAL_HERO_CHARS;
+    }
+    return 0;
+  });
+
+  useEffect(() => {
+    if (typedCount >= TOTAL_HERO_CHARS) return;
+    const isLinePause = typedCount === HERO_LINE_1.length;
+    const timer = window.setTimeout(
+      () => setTypedCount((c) => Math.min(TOTAL_HERO_CHARS, c + 1)),
+      isLinePause ? 260 : 38
+    );
+    return () => window.clearTimeout(timer);
+  }, [typedCount]);
+
+  const line1Text = HERO_LINE_1.slice(0, Math.min(typedCount, HERO_LINE_1.length));
+  const line2Text =
+    typedCount > HERO_LINE_1.length
+      ? HERO_LINE_2.slice(0, typedCount - HERO_LINE_1.length)
+      : '';
+  const typingLine1 = typedCount < HERO_LINE_1.length;
+  const typingDone = typedCount >= TOTAL_HERO_CHARS;
   const [activePreview, setActivePreview] = useState<(typeof PREVIEW_TABS)[number]['id']>('planner');
   const [activeWorkflow, setActiveWorkflow] = useState<(typeof WORKFLOW_MODES)[number]['id']>('hs');
   const [snippetIdx, setSnippetIdx] = useState(0);
@@ -395,25 +423,55 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                     <span>GradBuddy API</span>
                   </div>
 
-                  <h1 className="flex flex-col items-start gap-1.5 font-mono text-[26px] font-semibold tracking-[-0.03em] sm:text-[40px] xl:text-[48px] leading-[1.12]">
-                    <span
-                      className="ui-hero-line hero-enter inline-block px-3 py-1 sm:px-4 sm:py-1.5"
-                      style={{ animationDelay: '40ms' }}
-                    >
-                      College funding with math.
+                  <h1
+                    aria-label={`${HERO_LINE_1} ${HERO_LINE_2}`}
+                    className="flex flex-col items-start gap-2 font-mono text-[26px] font-semibold tracking-[-0.03em] sm:text-[40px] xl:text-[48px] leading-[1.15] text-[var(--ui-ink)]"
+                  >
+                    <span className="min-h-[1.15em]" aria-hidden="true">
+                      {typingDone ? (
+                        <>
+                          College funding with{' '}
+                          <span className="sk-underline-emerald">math.</span>
+                        </>
+                      ) : (
+                        <>
+                          {line1Text}
+                          {typingLine1 && <span className="sk-type-cursor" />}
+                        </>
+                      )}
                     </span>
-                    <span
-                      className="ui-hero-line hero-enter inline-block px-3 py-1 sm:px-4 sm:py-1.5"
-                      style={{ animationDelay: '130ms' }}
-                    >
-                      Pack every hour, cut debt.
+                    <span className="min-h-[1.15em]" aria-hidden="true">
+                      {typingDone ? (
+                        <>
+                          Pack every hour,{' '}
+                          <span className="sk-underline-sky">cut debt.</span>
+                        </>
+                      ) : (
+                        <>
+                          {line2Text}
+                          {!typingLine1 && <span className="sk-type-cursor" />}
+                        </>
+                      )}
                     </span>
                   </h1>
 
                   <p className="max-w-xl text-sm sm:text-base leading-relaxed text-[var(--ui-muted)]">
-                    Exact 0/1 knapsack scholarship optimization, live U.S. cost projections from{' '}
-                    <code className="font-mono text-[13px] text-[var(--ui-ink)]">plan.gradbuddy.io</code>, and
-                    500-trial Monte Carlo payoff curves — private to your browser with zero tracking.
+                    <span className="sk-underline-sky text-[var(--ui-ink)] font-medium">
+                      Exact 0/1 knapsack scholarship optimization
+                    </span>
+                    , live U.S. cost projections from{' '}
+                    <code className="font-mono text-[13px] text-[var(--ui-ink)] sk-underline-emerald">
+                      plan.gradbuddy.io
+                    </code>
+                    , and{' '}
+                    <span className="sk-underline-violet text-[var(--ui-ink)] font-medium">
+                      500-trial Monte Carlo payoff curves
+                    </span>{' '}
+                    —{' '}
+                    <span className="sk-underline-amber text-[var(--ui-ink)] font-medium">
+                      private to your browser with zero tracking
+                    </span>
+                    .
                   </p>
 
                   <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
