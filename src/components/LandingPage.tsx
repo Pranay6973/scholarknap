@@ -38,12 +38,9 @@ const PREVIEW_TABS = [
     meta: 'plan.gradbuddy.io · HiGHS-WASM',
     tag: 'VERIFIED API',
     swatches: ['#08090a', '#0f1012', '#118d4f', '#38bdf8', '#fafafa'],
-    lines: [
-      'GET  /v1/colleges?search=...',
-      'GET  /v1/colleges/{unit_id}/majors',
-      'POST /v1/plan  { fill_defaults: true }',
-      '→ grants preserved, signed URL returned',
-    ],
+    image: '/live-spec.jpg',
+    imageAlt:
+      'Live Spec: GET /v1/colleges?search=..., GET /v1/colleges/{unit_id}/majors, POST /v1/plan { fill_defaults: true } — grants preserved, signed URL returned',
   },
   {
     id: 'knapsack',
@@ -53,27 +50,21 @@ const PREVIEW_TABS = [
     meta: 'dp[i][w] · 0.5h integer steps',
     tag: 'O(N × W) DP',
     swatches: ['#08090a', '#18181b', '#5e6ad2', '#828fff', '#fafafa'],
-    lines: [
-      'w_i = round(effort_hours * 2)',
-      'v_i = annual_amount * yrs * p_win^α',
-      'dp[i][w] = max(skip, v_i + dp[i-1][w-w_i])',
-      '→ Pareto frontier + lock/exclude',
-    ],
+    image: '/live-spec-knapsack.jpg',
+    imageAlt:
+      'Live Spec: SET w_i = round(effort_hours * 2), SET v_i = annual_amount * yrs * p_win^α, DP dp[i][w] = max(skip, v_i + dp[i-1][w-w_i]) — Pareto frontier + lock/exclude',
   },
   {
     id: 'montecarlo',
     label: 'Monte Carlo',
-    dot: '#533afd',
+    dot: '#0f9b8e',
     title: '500-Trial Repayment Fan',
     meta: 'Mulberry32 PRNG · Box-Muller',
     tag: 'P10 / P50 / P90',
-    swatches: ['#08090a', '#0f172a', '#533afd', '#00d4ff', '#fafafa'],
-    lines: [
-      'salary_t ~ Normal(μ_major, σ_drift)',
-      'rate_t   ~ clamp(base + shock, 3%, 14%)',
-      'dti_pct  = monthly_pmt / monthly_income',
-      '→ 10% CFPB & 20% comfort odds',
-    ],
+    swatches: ['#08090a', '#064e3b', '#0f9b8e', '#00d4ff', '#fafafa'],
+    image: '/live-spec-montecarlo.jpg',
+    imageAlt:
+      'Live Spec: SIM salary_t ~ Normal(μ_major, σ_drift), SIM rate_t ~ clamp(base + shock, 3%, 14%), OUT dti_pct = monthly_pmt / monthly_income — 10% CFPB & 20% comfort odds',
   },
 ] as const;
 
@@ -607,24 +598,11 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                         </span>
                         <span className="text-sky-400">LIVE SPEC</span>
                       </div>
-                      {preview.id === 'planner' ? (
-                        <img
-                          src="/live-spec.jpg"
-                          alt="Live Spec: GET /v1/colleges?search=..., GET /v1/colleges/{unit_id}/majors, POST /v1/plan { fill_defaults: true } — grants preserved, signed URL returned"
-                          className="block w-full h-auto object-cover"
-                        />
-                      ) : (
-                        <div className="p-4 font-mono text-[11.5px] leading-6 space-y-1 min-h-[152px] flex flex-col justify-center">
-                          {preview.lines.map((line, i) => (
-                            <div
-                              key={line}
-                              className={i === preview.lines.length - 1 ? 'text-emerald-400 font-medium' : 'text-zinc-200'}
-                            >
-                              {line}
-                            </div>
-                          ))}
-                        </div>
-                      )}
+                      <img
+                        src={preview.image}
+                        alt={preview.imageAlt}
+                        className="block w-full h-auto object-cover"
+                      />
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[var(--ui-border)] pt-3">
