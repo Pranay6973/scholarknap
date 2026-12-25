@@ -21,6 +21,7 @@ import { AppShellSidebar, type SidebarNavGroup } from '@/components/AppShellSide
 import { AuthPage } from '@/components/AuthPage';
 import { BrandLogo } from '@/components/BrandLogo';
 import { CompareView } from '@/components/CompareView';
+import { ConfirmModal } from '@/components/ConfirmModal';
 import { KnapsackLabView } from '@/components/KnapsackLabView';
 import { LandingPage } from '@/components/LandingPage';
 import { OnboardingPage } from '@/components/OnboardingPage';
@@ -40,6 +41,7 @@ import {
 } from '@/lib/auth';
 import { formatCurrency, formatMonthsToYears } from '@/lib/format';
 import {
+  GradBuddyApiError,
   checkGradBuddyHealth,
   fetchGradBuddyPlan,
   loadAllColleges,
@@ -50,6 +52,7 @@ import { useTheme } from '@/lib/theme';
 import type {
   ActivityEntry,
   CollegeItem,
+  DegreeType,
   GradBuddyPlanResult,
   MajorItem,
   OfferScenario,
@@ -74,6 +77,12 @@ export default function App() {
   const [publicView, setPublicView] = useState<PublicView>('landing');
   const [activeTab, setActiveTab] = useState<AppTab>('planner');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
+
+  // Reset scroll cleanly whenever transitioning between top-level views or tabs
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [publicView, activeTab, session?.userId, session?.onboardingComplete]);
 
   const [workspace, setWorkspace] = useState<UserWorkspace>(() => {
     const active = getActiveSession();
@@ -200,9 +209,14 @@ export default function App() {
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Unable to reach plan.gradbuddy.io';
         setPlanError(msg);
-        setApiStatus('offline');
+        // Only flip global API status offline on genuine network/5xx errors (not HTTP 400 or school schema quirks)
+        if (!(err instanceof GradBuddyApiError) || err.isNetworkError) {
+          setApiStatus('offline');
+        } else {
+          setApiStatus('live');
+        }
         if (announce) {
-          notify('Live API request failed', msg);
+          notify('Could not calculate plan', msg);
         }
       } finally {
         setLoadingPlan(false);
@@ -211,17 +225,25 @@ export default function App() {
     [notify, logAction]
   );
 
+  const clearStaleHash = useCallback(() => {
+    if (window.location.hash && !window.location.hash.startsWith('#plan=')) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+
   const handleAuthenticated = useCallback((nextSession: AuthSession) => {
+    clearStaleHash();
     setSession(nextSession);
     setWorkspace(loadWorkspace(nextSession.userId));
     setPlan(null);
     setPlanError(null);
     setActiveTab('planner');
-  }, []);
+  }, [clearStaleHash]);
 
   const handleOnboardingComplete = useCallback(
     (initialProfile: StudentProfile) => {
       if (!session) return;
+      clearStaleHash();
       const updated = markOnboardingComplete(session.userId);
       if (updated) setSession(updated);
       const fresh = createEmptyWorkspace();
@@ -240,10 +262,12 @@ export default function App() {
       setActiveTab('planner');
       notify('Workspace created!', 'Click "Calculate Live Plan" or add your real scholarships.');
     },
-    [session, notify]
+    [session, notify, clearStaleHash]
   );
 
-  const handleSignOut = useCallback(() => {
+  const handleSignOutConfirmed = useCallback(() => {
+    setConfirmSignOutOpen(false);
+    clearStaleHash();
     signOutSession();
     setSession(null);
     setWorkspace(createEmptyWorkspace());
@@ -251,6 +275,10 @@ export default function App() {
     setPlanError(null);
     setMajors([]);
     setPublicView('landing');
+  }, [clearStaleHash]);
+
+  const requestSignOut = useCallback(() => {
+    setConfirmSignOutOpen(true);
   }, []);
 
   const handleUpdateProfile = useCallback(
@@ -264,10 +292,21 @@ export default function App() {
 
   const handleSelectCollege = useCallback(
     (c: CollegeItem) => {
+      const currentDeg = profile?.degreeType ?? 'bachelors';
+      const nextDeg: DegreeType =
+        c.degrees.length > 0 && !c.degrees.includes(currentDeg)
+          ? ((c.degrees.includes('bachelors')
+              ? 'bachelors'
+              : c.degrees.includes('associates')
+                ? 'associates'
+                : c.degrees[0]) as DegreeType)
+          : currentDeg;
       handleUpdateProfile({
         collegeId: c.unit_id,
         collegeName: c.name,
         collegeState: c.state || profile?.collegeState || 'TX',
+        degreeType: nextDeg,
+        graduationYears: nextDeg === 'bachelors' ? 4 : 2,
         housing:
           c.default_housing === 'on_campus' ||
           c.default_housing === 'off_campus_not_with_family' ||
@@ -276,9 +315,10 @@ export default function App() {
             : profile?.housing ?? 'on_campus',
       });
       setPlan(null);
+      setPlanError(null);
       notify('School updated', `Click "Calculate Live Plan" to run live numbers for ${c.name}.`);
     },
-    [handleUpdateProfile, profile?.collegeState, profile?.housing, notify]
+    [handleUpdateProfile, profile?.collegeState, profile?.degreeType, profile?.housing, notify]
   );
 
   const handleAddScholarship = useCallback(
@@ -381,18 +421,40 @@ export default function App() {
 
   const sparkColors = isDark ? ['#fafafa', '#38bdf8', '#10b981'] : ['#09090b', '#0369a1', '#0f766e'];
 
+  const signOutModal = (
+    <ConfirmModal
+      open={confirmSignOutOpen}
+      title="Are you sure you want to sign out?"
+      description="Your saved scholarships, offers, and activity stay safely stored on this device. You can sign back in anytime with your email and password."
+      confirmLabel="Sign Out"
+      cancelLabel="Stay Signed In"
+      danger
+      onConfirm={handleSignOutConfirmed}
+      onCancel={() => setConfirmSignOutOpen(false)}
+    />
+  );
+
   // Route 1: Signed-out Landing & Auth
   if (!session) {
     return (
       <ClickSpark sparkColor={sparkColors} sparkCount={6} sparkRadius={18} duration={320}>
         <div className="relative min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-ink)]">
           {publicView === 'landing' ? (
-            <LandingPage apiStatus={apiStatus} onGoAuth={(mode) => setPublicView(mode)} />
+            <LandingPage
+              apiStatus={apiStatus}
+              onGoAuth={(mode) => {
+                clearStaleHash();
+                setPublicView(mode);
+              }}
+            />
           ) : (
             <AuthPage
               initialMode={publicView}
               onAuthenticated={handleAuthenticated}
-              onBack={() => setPublicView('landing')}
+              onBack={() => {
+                clearStaleHash();
+                setPublicView('landing');
+              }}
             />
           )}
         </div>
@@ -412,8 +474,9 @@ export default function App() {
             collegesError={collegesError}
             onComplete={handleOnboardingComplete}
             onRetryColleges={() => void fetchCollegesDirectory()}
-            onSignOut={handleSignOut}
+            onSignOut={requestSignOut}
           />
+          {signOutModal}
         </div>
       </ClickSpark>
     );
@@ -476,7 +539,7 @@ export default function App() {
           id: 'signout',
           label: 'Sign Out',
           icon: <LogOut className="h-4 w-4" />,
-          onClick: handleSignOut,
+          onClick: requestSignOut,
         },
       ],
     },
@@ -740,8 +803,9 @@ export default function App() {
                     setPlan(null);
                     notify('Workspace reset', 'All scholarships, offers, and activity were cleared.');
                   }}
-                  onSignOut={handleSignOut}
+                  onSignOut={requestSignOut}
                   onDeleteAccount={() => {
+                    clearStaleHash();
                     deleteAccountData(session.userId);
                     setSession(null);
                     setWorkspace(createEmptyWorkspace());
@@ -773,6 +837,7 @@ export default function App() {
             />
           </div>
         </div>
+        {signOutModal}
       </div>
     </ClickSpark>
   );

@@ -15,10 +15,8 @@ import {
 import { AlertCircle, Building2, ExternalLink, GraduationCap, Search, ShieldCheck } from 'lucide-react';
 import ContextMeter from '@/components/reactbits/ContextMeter';
 import ElasticSlider from '@/components/reactbits/ElasticSlider';
-import GlideSelect from '@/components/reactbits/GlideSelect';
 import LatticeLoader from '@/components/reactbits/LatticeLoader';
 import SloshGauge from '@/components/reactbits/SloshGauge';
-import SpecularButton from '@/components/reactbits/SpecularButton';
 import SpotlightCard from '@/components/reactbits/SpotlightCard';
 import SquishSwitch from '@/components/reactbits/SquishSwitch';
 import TearTicket from '@/components/reactbits/TearTicket';
@@ -140,6 +138,22 @@ export function PlannerView({
     return Math.max(5, Math.min(100, Math.round(100 - dti * 3.2)));
   }, [plan, netBorrowedAfterStack, profile.extraMonthlyPayment]);
 
+  const activeCollege = useMemo(
+    () => colleges.find((c) => c.unit_id === profile.collegeId) ?? null,
+    [colleges, profile.collegeId]
+  );
+
+  const offeredDegreeOptions = useMemo(() => {
+    const all: Array<{ value: DegreeType; label: string }> = [
+      { value: 'bachelors', label: "Bachelor's (4y)" },
+      { value: 'associates', label: "Associate's (2y)" },
+      { value: 'masters', label: "Master's (2y)" },
+    ];
+    if (!activeCollege || activeCollege.degrees.length === 0) return all;
+    const filtered = all.filter((o) => activeCollege.degrees.includes(o.value));
+    return filtered.length > 0 ? filtered : all;
+  }, [activeCollege]);
+
   const majorOptions = useMemo(() => {
     const filtered = majors.slice(0, 60);
     if (profile.majorCip && !filtered.some((m) => m.cip_code === profile.majorCip)) {
@@ -251,31 +265,25 @@ export function PlannerView({
             </div>
 
             <div className="space-y-1.5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <label htmlFor="pl-degree" className="block text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Degree
-              </div>
-              <GlideSelect
-                ariaLabel="Degree type"
-                options={[
-                  { value: 'bachelors', label: "Bachelor's (4 yr)" },
-                  { value: 'associates', label: "Associate's (2 yr)" },
-                  { value: 'masters', label: "Master's (2 yr)" },
-                ]}
+              </label>
+              <select
+                id="pl-degree"
                 value={profile.degreeType}
-                onChange={(val) =>
+                onChange={(e) => {
+                  const val = e.target.value as DegreeType;
                   onUpdateProfile({
-                    degreeType: val as DegreeType,
+                    degreeType: val,
                     graduationYears: val === 'bachelors' ? 4 : 2,
-                  })
-                }
-                accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-                surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-                highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-                textColor={isDark ? '#f1f5f9' : '#0f172a'}
-                size="sm"
-                radius={10}
-                menuWidth={200}
-              />
+                  });
+                }}
+                className="w-full rounded-[2px] border border-[var(--ui-border)] bg-[var(--ui-bg)] px-3 py-2 font-mono text-sm text-[var(--ui-ink)] outline-none focus:border-[var(--ui-ink)] transition-colors"
+              >
+                {offeredDegreeOptions.map((d) => (
+                  <option key={d.value} value={d.value}>{d.label}</option>
+                ))}
+              </select>
             </div>
 
             <div className="space-y-1.5">
@@ -295,26 +303,19 @@ export function PlannerView({
             </div>
 
             <div className="sm:col-span-2 space-y-1.5">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              <label htmlFor="pl-housing" className="block text-[11px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Housing Strategy
-              </div>
-              <GlideSelect
-                ariaLabel="Housing strategy"
-                options={[
-                  { value: 'on_campus', label: 'On-Campus Dorm & Meal Plan' },
-                  { value: 'off_campus_not_with_family', label: 'Off-Campus Apartment' },
-                  { value: 'off_campus_with_family', label: 'Commuter (Living with Family)' },
-                ]}
+              </label>
+              <select
+                id="pl-housing"
                 value={profile.housing}
-                onChange={(val) => onUpdateProfile({ housing: val as HousingOption })}
-                accentColor={isDark ? '#2dd4bf' : '#0d9488'}
-                surfaceColor={isDark ? '#0b1220' : '#ffffff'}
-                highlightColor={isDark ? 'rgba(45, 212, 191, 0.16)' : 'rgba(13, 148, 136, 0.12)'}
-                textColor={isDark ? '#f1f5f9' : '#0f172a'}
-                size="sm"
-                radius={10}
-                menuWidth={280}
-              />
+                onChange={(e) => onUpdateProfile({ housing: e.target.value as HousingOption })}
+                className="w-full rounded-[2px] border border-[var(--ui-border)] bg-[var(--ui-bg)] px-3 py-2 font-mono text-sm text-[var(--ui-ink)] outline-none focus:border-[var(--ui-ink)] transition-colors"
+              >
+                <option value="on_campus">On-Campus Dorm &amp; Meal Plan</option>
+                <option value="off_campus_not_with_family">Off-Campus Apartment</option>
+                <option value="off_campus_with_family">Commuter (Living with Family)</option>
+              </select>
             </div>
           </div>
         </SpotlightCard>
@@ -432,26 +433,22 @@ export function PlannerView({
           </div>
 
           <div className="pt-2 flex flex-wrap gap-2.5">
-            <SpecularButton
-              size="sm"
-              tint={isDark ? '#14b8a6' : '#0d9488'}
-              tintOpacity={isDark ? 0.34 : 0.94}
-              textColor="#ffffff"
+            <button
+              type="button"
               onClick={onRunLiveRefresh}
               disabled={loadingPlan}
+              className="ui-btn inline-flex items-center justify-center rounded-[2px] bg-[var(--ui-btn-bg)] hover:bg-[var(--ui-btn-hover)] text-[var(--ui-btn-fg)] px-4 py-2 font-mono text-xs font-semibold disabled:opacity-60 cursor-pointer"
             >
               {loadingPlan ? 'Calculating…' : 'Calculate Live Plan'}
-            </SpecularButton>
-            <SpecularButton
-              size="sm"
-              tint={isDark ? '#38bdf8' : '#0284c7'}
-              tintOpacity={isDark ? 0.22 : 0.14}
-              textColor={isDark ? '#e0f2fe' : '#0369a1'}
+            </button>
+            <button
+              type="button"
               disabled={!plan}
               onClick={onSaveOffer}
+              className="ui-btn inline-flex items-center justify-center rounded-[2px] ui-dashed bg-[var(--ui-bg)] hover:bg-[var(--ui-surface-2)] text-[var(--ui-ink)] px-4 py-2 font-mono text-xs font-medium disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed"
             >
               + Save to Compare
-            </SpecularButton>
+            </button>
           </div>
         </SpotlightCard>
       </div>
@@ -493,15 +490,13 @@ export function PlannerView({
               Confirm your school, major, and real budget on the left, then click{' '}
               <strong>Calculate Live Plan</strong> to query the GradBuddy Plan API. Zero fake numbers are shown before you run it.
             </p>
-            <SpecularButton
-              size="sm"
-              tint={isDark ? '#14b8a6' : '#0d9488'}
-              tintOpacity={isDark ? 0.34 : 0.94}
-              textColor="#ffffff"
+            <button
+              type="button"
               onClick={onRunLiveRefresh}
+              className="ui-btn inline-flex items-center justify-center rounded-[2px] bg-[var(--ui-btn-bg)] hover:bg-[var(--ui-btn-hover)] text-[var(--ui-btn-fg)] px-5 py-2.5 font-mono text-xs font-semibold cursor-pointer"
             >
               Calculate Live Plan
-            </SpecularButton>
+            </button>
           </SpotlightCard>
         )}
 
@@ -521,8 +516,10 @@ export function PlannerView({
                     )}
                   </div>
                   <h2 className="font-mono text-xl sm:text-2xl font-semibold text-[var(--ui-ink)] leading-snug">
-                    {profile.transferTwoPlusTwo && netBorrowedAfterStack === 0
-                      ? 'Debt-free at graduation with 2+2 Transfer + your scholarships!'
+                    {profile.transferTwoPlusTwo
+                      ? netBorrowedAfterStack === 0
+                        ? 'Debt-free at graduation with 2+2 Transfer + your scholarships!'
+                        : `Est. ${formatCurrency(netBorrowedAfterStack)} borrowed with 2+2 Transfer overlay`
                       : plan.headlineTitle}
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--ui-muted)] max-w-2xl leading-relaxed">
@@ -579,12 +576,12 @@ export function PlannerView({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {stackItems.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between rounded-lg bg-slate-100 dark:bg-slate-900/60 px-3 py-2">
-                      <span className="flex items-center gap-2 text-slate-700 dark:text-slate-300 truncate">
-                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                        {item.label}
+                    <div key={item.id} className="flex items-center justify-between gap-3 ui-dashed bg-[var(--ui-bg)] px-3 py-2">
+                      <span className="flex items-center gap-2 text-[var(--ui-muted)] min-w-0">
+                        <span className="w-2.5 h-2.5 shrink-0" style={{ backgroundColor: item.color }} />
+                        <span className="truncate">{item.label}</span>
                       </span>
-                      <span className="font-mono font-semibold text-slate-900 dark:text-white tabular-nums">
+                      <span className="font-mono font-semibold text-[var(--ui-ink)] tabular-nums shrink-0">
                         {formatCurrency(item.value, true)}
                       </span>
                     </div>

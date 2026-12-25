@@ -88,7 +88,7 @@ export function AppShellSidebar({
                 expanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
             >
-              ScholarKnap<span className="opacity-55 font-normal">.io</span>
+              ScholarKnap
             </span>
           </button>
         </div>

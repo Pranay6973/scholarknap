@@ -68,8 +68,18 @@ export function OnboardingPage({
       setHousing(c.default_housing);
     }
     setLoadingMajors(true);
+    // Automatically align degree type to one the selected college actually offers
+    let effectiveDegree: DegreeType = degreeType;
+    if (c.degrees.length > 0 && !c.degrees.includes(effectiveDegree)) {
+      effectiveDegree = (c.degrees.includes('bachelors')
+        ? 'bachelors'
+        : c.degrees.includes('associates')
+          ? 'associates'
+          : c.degrees[0]) as DegreeType;
+      setDegreeType(effectiveDegree);
+    }
     try {
-      const list = await loadMajorsForCollege(c.unit_id, degreeType);
+      const list = await loadMajorsForCollege(c.unit_id, effectiveDegree);
       setMajors(list);
       const first = list.find((m) => m.at_school) ?? list[0];
       if (first) {
@@ -200,24 +210,35 @@ export function OnboardingPage({
 
                 <div className="space-y-2">
                   <div className="font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)]">
-                    Current Division
+                    Your Current Division (Cosmo Hacks / Student Stage)
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {[
-                      { value: 'high-school' as const, label: 'Middle / High School' },
-                      { value: 'college' as const, label: 'College / University' },
+                      {
+                        value: 'high-school' as const,
+                        label: 'Middle / High School',
+                        hint: 'Grades 6–12 · planning a future college & degree',
+                      },
+                      {
+                        value: 'college' as const,
+                        label: 'College / University',
+                        hint: 'Currently enrolled · optimizing college costs',
+                      },
                     ].map((opt) => (
                       <button
                         key={opt.value}
                         type="button"
                         onClick={() => setDivision(opt.value)}
-                        className={`ui-btn py-2.5 px-3 font-mono text-xs cursor-pointer ${
+                        className={`ui-btn py-3 px-3.5 text-left cursor-pointer space-y-0.5 ${
                           division === opt.value
-                            ? 'bg-[var(--ui-btn-bg)] text-[var(--ui-btn-fg)] font-semibold'
+                            ? 'bg-[var(--ui-btn-bg)] text-[var(--ui-btn-fg)]'
                             : 'ui-dashed bg-[var(--ui-bg)] text-[var(--ui-muted)] hover:text-[var(--ui-ink)]'
                         }`}
                       >
-                        {opt.label}
+                        <div className="font-mono text-xs font-semibold">{opt.label}</div>
+                        <div className={`text-[11px] leading-snug ${division === opt.value ? 'opacity-80' : 'text-[var(--ui-faint)]'}`}>
+                          {opt.hint}
+                        </div>
                       </button>
                     ))}
                   </div>
@@ -226,7 +247,7 @@ export function OnboardingPage({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-1.5">
                     <label htmlFor="ob-state" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)]">
-                      Home State
+                      Home State (For Residency Tuition)
                     </label>
                     <select
                       id="ob-state"
@@ -244,7 +265,7 @@ export function OnboardingPage({
 
                   <div className="space-y-1.5">
                     <label htmlFor="ob-degree" className="block font-mono text-[10.5px] uppercase tracking-wider text-[var(--ui-muted)]">
-                      Degree Goal
+                      Target College Degree Goal
                     </label>
                     <select
                       id="ob-degree"
@@ -252,10 +273,15 @@ export function OnboardingPage({
                       onChange={(e) => setDegreeType(e.target.value as DegreeType)}
                       className={inputCls}
                     >
-                      <option value="bachelors">Bachelor&apos;s (4 yr)</option>
-                      <option value="associates">Associate&apos;s (2 yr)</option>
-                      <option value="masters">Master&apos;s (2 yr)</option>
+                      <option value="bachelors">Bachelor&apos;s (4 yr university)</option>
+                      <option value="associates">Associate&apos;s (2 yr community college)</option>
+                      <option value="masters">Master&apos;s (2 yr graduate)</option>
                     </select>
+                    <p className="text-[11px] text-[var(--ui-faint)] leading-snug">
+                      {division === 'high-school'
+                        ? 'The college degree you plan to pursue after high school.'
+                        : 'The college degree program you are budgeting for.'}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -268,10 +294,14 @@ export function OnboardingPage({
                     STEP 02 · LIVE IPEDS DIRECTORY
                   </div>
                   <h2 className="font-mono text-xl sm:text-2xl font-semibold text-[var(--ui-ink)]">
-                    Choose a real U.S. college
+                    {division === 'high-school'
+                      ? 'Choose your target future college'
+                      : 'Choose your current or target college'}
                   </h2>
                   <p className="text-xs sm:text-sm text-[var(--ui-muted)] mt-1">
-                    Loaded live from plan.gradbuddy.io ({colleges.length.toLocaleString()} institutions).
+                    {division === 'high-school'
+                      ? `GradBuddy models future U.S. college tuition & aid — pick a college you plan to apply to (${colleges.length.toLocaleString()} institutions live).`
+                      : `Loaded live from plan.gradbuddy.io (${colleges.length.toLocaleString()} U.S. colleges & universities).`}
                   </p>
                 </div>
 

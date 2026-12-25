@@ -23,16 +23,34 @@ const REQUEST_TIMEOUT_MS = 20000;
 let collegesCache: CollegeItem[] | null = null;
 const majorsCache = new Map<string, MajorItem[]>();
 
+export class GradBuddyApiError extends Error {
+  readonly isNetworkError: boolean;
+  readonly status?: number;
+  constructor(message: string, options?: { isNetworkError?: boolean; status?: number }) {
+    super(message);
+    this.name = 'GradBuddyApiError';
+    this.isNetworkError = options?.isNetworkError ?? false;
+    this.status = options?.status;
+  }
+}
+
 async function fetchJsonWithTimeout(url: string, init?: RequestInit): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
   try {
-    const res = await fetch(url, {
-      ...init,
-      signal: controller.signal,
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-    });
+    let res: Response;
+    try {
+      res = await fetch(url, {
+        ...init,
+        signal: controller.signal,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+      });
+    } catch {
+      throw new GradBuddyApiError('Unable to reach plan.gradbuddy.io. Check your internet connection and retry.', {
+        isNetworkError: true,
+      });
+    }
     if (!res.ok) {
       let detail = `GradBuddy API returned HTTP ${res.status}`;
       try {
@@ -43,11 +61,13 @@ async function fetchJsonWithTimeout(url: string, init?: RequestInit): Promise<un
       } catch {
         // Ignore parse failures
       }
-      throw new Error(detail);
+      throw new GradBuddyApiError(detail, { isNetworkError: res.status >= 500, status: res.status });
     }
     const ct = res.headers.get('content-type') ?? '';
     if (!ct.toLowerCase().includes('application/json')) {
-      throw new Error('Unexpected non-JSON response from GradBuddy API');
+      throw new GradBuddyApiError('Unexpected non-JSON response from GradBuddy API', {
+        isNetworkError: true,
+      });
     }
     return await res.json();
   } finally {
@@ -141,23 +161,32 @@ function asString(v: unknown, fallback = ''): string {
   return typeof v === 'string' ? v : fallback;
 }
 
+const NullableRecord = z.record(z.string(), z.unknown()).nullable().optional();
+
 const PlanTopLevelSchema = z.object({
-  version: z.string().optional(),
-  engine: z.string().optional(),
-  person: z.record(z.string(), z.unknown()).optional(),
-  context: z.record(z.string(), z.unknown()).optional(),
-  defaults: z.record(z.string(), z.unknown()).optional(),
-  headline: z.record(z.string(), z.unknown()).optional(),
-  explanation: z.record(z.string(), z.unknown()).optional(),
-  payment_limit: z.record(z.string(), z.unknown()).optional(),
-  link: z.record(z.string(), z.unknown()).optional(),
-  model: z.record(z.string(), z.unknown()).optional(),
-  minimum: z.record(z.string(), z.unknown()).optional(),
-  lowest_fixed_payment: z.record(z.string(), z.unknown()).optional(),
+  version: z.string().nullable().optional(),
+  engine: z.string().nullable().optional(),
+  person: NullableRecord,
+  context: NullableRecord,
+  defaults: NullableRecord,
+  headline: NullableRecord,
+  explanation: NullableRecord,
+  payment_limit: NullableRecord,
+  link: NullableRecord,
+  model: NullableRecord,
+  minimum: NullableRecord,
+  lowest_fixed_payment: NullableRecord,
 });
 
 function parsePlanResponse(rawUnknown: unknown, profile: StudentProfile): GradBuddyPlanResult {
-  const raw = PlanTopLevelSchema.parse(rawUnknown);
+  const parsed = PlanTopLevelSchema.safeParse(rawUnknown);
+  if (!parsed.success) {
+    throw new GradBuddyApiError(
+      'GradBuddy returned an unexpected plan format for this school/degree combination. Try switching degree type or choosing another college.',
+      { isNetworkError: false }
+    );
+  }
+  const raw = parsed.data;
   const person = (raw.person as Record<string, unknown>) ?? {};
   const context = (raw.context as Record<string, unknown>) ?? {};
   const defaults = (raw.defaults as Record<string, unknown>) ?? {};
@@ -229,7 +258,33 @@ function parsePlanResponse(rawUnknown: unknown, profile: StudentProfile): GradBu
     : 0;
   const fixedTotalMonthly = Array.isArray(lowestFixed.total_monthly_payments)
     ? asNumber(lowestFixed.total_monthly_payments[0])
-    : 0;
+    : asNumber(lowestFixed.monthly_payment, 0);
+
+  const explanationGap = (explanation.gap as Record<string, unknown>) ?? {};
+  const gapNeedMonthly = asNumber(explanationGap.need, 0);
+  const explanationLead = asString(explanation.lead, '');
+  const explanationKind = asString(explanation.kind, '');
+
+  const leadBorrowedMatch = explanationLead.match(/borrow \$([\d,]+)/i);
+  const parsedLeadBorrowed = leadBorrowedMatch ? Number(leadBorrowedMatch[1].replace(/,/g, '')) : 0;
+  const sumYearBorrowed = collegeYears.reduce((sum, y) => sum + y.borrowed, 0);
+  const sumLoanBorrowed = loans.reduce((sum, l) => sum + l.borrowed, 0);
+
+  const resolvedBorrowed = Math.round(
+    asNumber(headline.total_borrowed, 0) ||
+      asNumber(breakdown.borrowed, 0) ||
+      sumLoanBorrowed ||
+      sumYearBorrowed ||
+      parsedLeadBorrowed
+  );
+  const resolvedMinMonthly = Math.round(minTotalMonthly || fixedTotalMonthly || gapNeedMonthly);
+  const resolvedFixedMonthly = Math.round(fixedTotalMonthly || gapNeedMonthly || minTotalMonthly);
+  const resolvedRepaymentMonths = Math.round(
+    asNumber(headline.repayment_months, 0) ||
+      (explanationKind === 'no-plan' && resolvedBorrowed > 0 ? 120 : 0)
+  );
+  const resolvedNoNewLoans =
+    typeof headline.no_new_loans === 'boolean' ? headline.no_new_loans : resolvedBorrowed === 0;
 
   const rawUrl = asString(linkObj.url, '');
   const signedUrl = isSafeHttpsUrl(rawUrl, ALLOWED_LINK_HOSTS) ? rawUrl : null;
@@ -258,21 +313,26 @@ function parsePlanResponse(rawUnknown: unknown, profile: StudentProfile): GradBu
     otherExpenses: asNumber(person.other_expenses, 0),
     annualGrants: asNumber(aid.grants, baselineScholarships.reduce((s, x) => s + x.amount, 0)),
     freeTuitionFlag: typeof context.free_tuition === 'string' ? context.free_tuition : null,
-    totalBorrowed: Math.round(asNumber(headline.total_borrowed, asNumber(breakdown.borrowed))),
+    totalBorrowed: resolvedBorrowed,
     totalRepaid: Math.round(asNumber(breakdown.repaid, 0)),
     interestBeforeGrad: Math.round(asNumber(breakdown.interest_before_grad, 0)),
     interestAfterGrad: Math.round(asNumber(breakdown.interest_after_grad, 0)),
-    recommendedMonthlyPayment: Math.round(asNumber(headline.monthly_payment, 0)),
-    minimumMonthlyPayment: Math.round(minTotalMonthly),
+    recommendedMonthlyPayment: Math.round(asNumber(headline.monthly_payment, 0) || resolvedFixedMonthly),
+    minimumMonthlyPayment: resolvedMinMonthly,
     minimumTotalRepaid: Math.round(asNumber(minimum.total_cost, 0)),
-    lowestFixedMonthlyPayment: Math.round(fixedTotalMonthly),
+    lowestFixedMonthlyPayment: resolvedFixedMonthly,
     lowestFixedTotalRepaid: Math.round(asNumber(lowestFixed.total_cost, 0)),
-    repaymentMonths: Math.round(asNumber(headline.repayment_months, 0)),
-    incomeSharePct: Math.round(asNumber(headline.income_share_pct, 0)),
+    repaymentMonths: resolvedRepaymentMonths,
+    incomeSharePct: Math.round(
+      asNumber(headline.income_share_pct, 0) ||
+        (asNumber(person.starting_income, 0) > 0 && resolvedFixedMonthly > 0
+          ? (resolvedFixedMonthly / (asNumber(person.starting_income, 0) / 12)) * 100
+          : 0)
+    ),
     headlineTitle: asString(explanation.title, 'Plan generated'),
-    headlineLead: asString(explanation.lead, ''),
+    headlineLead: explanationLead,
     details,
-    noNewLoans: Boolean(headline.no_new_loans),
+    noNewLoans: resolvedNoNewLoans,
     collegeYears,
     loans,
     monthlySeries,

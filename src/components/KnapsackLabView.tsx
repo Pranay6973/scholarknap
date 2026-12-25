@@ -676,6 +676,11 @@ export function KnapsackLabView({
                 Your Scholarship Matrix
               </h3>
               <div className="flex flex-wrap items-center gap-2">
+                {knapsack.totalHoursUsed > profile.hoursBudget && (
+                  <span className="border border-amber-500/45 bg-amber-500/12 px-2.5 py-1 font-mono text-[10.5px] text-amber-500">
+                    Locked hours ({knapsack.totalHoursUsed}h) exceed budget ({profile.hoursBudget}h)
+                  </span>
+                )}
                 <button
                   type="button"
                   onClick={() => setShowMath((v) => !v)}
@@ -763,10 +768,11 @@ export function KnapsackLabView({
                         <button
                           type="button"
                           onClick={() => onToggleLock(item.id)}
-                          className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300"
+                          aria-pressed={lockedSet.has(item.id)}
+                          className="inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-xs border border-[var(--ui-border)] text-[var(--ui-ink)]"
                         >
                           {lockedSet.has(item.id) ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
-                          Lock
+                          {lockedSet.has(item.id) ? 'Unlock' : 'Lock'}
                         </button>
                         <button
                           type="button"
@@ -863,14 +869,15 @@ export function KnapsackLabView({
                             <button
                               type="button"
                               onClick={() => onToggleLock(item.id)}
-                              className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs border transition-colors cursor-pointer ${
+                              aria-pressed={lockedSet.has(item.id)}
+                              className={`inline-flex items-center gap-1 rounded-[2px] px-2 py-1 text-xs border transition-colors cursor-pointer ${
                                 lockedSet.has(item.id)
-                                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-700 dark:text-amber-200'
-                                  : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400'
+                                  ? 'border-amber-500/50 bg-amber-500/15 text-amber-500'
+                                  : 'border-[var(--ui-border)] text-[var(--ui-muted)] hover:text-[var(--ui-ink)]'
                               }`}
                             >
                               {lockedSet.has(item.id) ? <Lock className="w-3 h-3" /> : <Unlock className="w-3 h-3" />}
-                              Lock
+                              {lockedSet.has(item.id) ? 'Unlock' : 'Lock'}
                             </button>
                             <SpringCheck
                               checked={!isExcluded}

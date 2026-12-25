@@ -441,7 +441,10 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                           {currentSnippet.cmd}
                         </span>
                         {copied ? (
-                          <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                          <span className="inline-flex items-center gap-1 text-emerald-400 text-[10.5px] shrink-0">
+                            <Check className="h-3.5 w-3.5" />
+                            <span>Copied</span>
+                          </span>
                         ) : (
                           <Copy className="h-3.5 w-3.5 shrink-0 text-zinc-300" />
                         )}
