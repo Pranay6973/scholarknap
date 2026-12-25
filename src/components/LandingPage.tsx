@@ -358,8 +358,25 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                   LIVE
                 </span>
                 <p>
-                  Built for <strong className="text-[var(--ui-info-fg)]">Cosmo Hacks 2026</strong> ·{' '}
-                  Powered by the live <strong className="text-[var(--ui-ink)]">GradBuddy Plan API</strong> with zero mock data and local-first privacy.
+                  Built for{' '}
+                  <a
+                    href="https://cosmohacks.com/"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="font-semibold text-[var(--ui-info-fg)] hover:underline underline-offset-2"
+                  >
+                    Cosmo Hacks 2026
+                  </a>{' '}
+                  · Powered by the live{' '}
+                  <a
+                    href="https://plan.gradbuddy.io/"
+                    target="_blank"
+                    rel="noreferrer noopener"
+                    className="font-semibold text-[var(--ui-ink)] hover:underline underline-offset-2"
+                  >
+                    GradBuddy Plan API
+                  </a>{' '}
+                  with zero mock data and local-first privacy.
                 </p>
               </div>
             </div>
