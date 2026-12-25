@@ -34,9 +34,9 @@ html[data-theme="dark"] {
   --ui-ink: #fafafa;
   --ui-muted: #a1a1aa;
   --ui-faint: #71717a;
-  --ui-btn-bg: #fafafa;
-  --ui-btn-fg: #09090b;
-  --ui-btn-hover: #e4e4e7;
+  --ui-btn-bg: #262a31;
+  --ui-btn-fg: #f4f4f5;
+  --ui-btn-hover: #323741;
   --ui-code-bg: #050507;
   --ui-code-fg: #f4f4f5;
   --ui-info-bg: rgba(56, 189, 248, 0.08);
@@ -71,9 +71,9 @@ html[data-theme="light"] {
   --ui-ink: #000000;
   --ui-muted: #3f3f46;
   --ui-faint: #71717a;
-  --ui-btn-bg: #000000;
+  --ui-btn-bg: #3f3f46;
   --ui-btn-fg: #ffffff;
-  --ui-btn-hover: #18181b;
+  --ui-btn-hover: #52525b;
   --ui-code-bg: #09090b;
   --ui-code-fg: #ffffff;
   --ui-info-bg: #ffffff;
@@ -162,15 +162,15 @@ html[data-theme="light"] {
 }
 
 html.dark .ui-hero-line {
-  background-color: #fafafa;
-  color: #09090b;
-  border-color: rgba(255, 255, 255, 0.25);
+  background-color: #1c1f24;
+  color: #f4f4f5;
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 html.light .ui-hero-line {
-  background-color: #09090b;
-  color: #fafafa;
-  border-color: rgba(9, 9, 11, 0.25);
+  background-color: #3f3f46;
+  color: #ffffff;
+  border-color: rgba(0, 0, 0, 0.16);
 }
 
 /* Architectural grid & mesh layers (zero blurry neon blobs) */
@@ -217,6 +217,11 @@ html.light .ui-noise-layer {
 }
 
 /* Sharp tactile button feel */
+/* Crisp hairline edge on dark-mode muted primary buttons so they stand out cleanly */
+html.dark .ui-btn.bg-\[var\(--ui-btn-bg\)\] {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
 .ui-btn {
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
