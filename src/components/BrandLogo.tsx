@@ -8,7 +8,7 @@ interface BrandLogoProps {
 
 /**
  * Official monochrome black-and-white ScholarKnap brand mark matching public/favicon.svg:
- * geometric mortarboard diamond above stacked 0/1 knapsack packing blocks.
+ * interlocking geometric S monogram formed by two symmetrical precision-packed slabs.
  */
 export function BrandLogo({
   size = 28,
@@ -19,8 +19,8 @@ export function BrandLogo({
 }: BrandLogoProps) {
   const inkCls = inverted ? 'text-white' : 'text-[var(--ui-ink)]';
   const tileFill = inverted ? '#ffffff' : 'var(--ui-ink)';
-  const glyphFill = inverted ? '#09090b' : 'var(--ui-bg)';
-  const tileStroke = inverted ? 'rgba(255,255,255,0.25)' : 'var(--ui-border)';
+  const glyphFill = inverted ? '#000000' : 'var(--ui-bg)';
+  const tileStroke = inverted ? 'rgba(255,255,255,0.22)' : 'var(--ui-border)';
 
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
@@ -33,14 +33,11 @@ export function BrandLogo({
         className="shrink-0"
         aria-hidden="true"
       >
-        <rect x="0" y="0" width="64" height="64" rx="11" fill={tileFill} />
-        <rect x="1" y="1" width="62" height="62" rx="10" stroke={tileStroke} strokeWidth="2" />
-        {/* Geometric graduation diamond */}
-        <polygon points="32,7 57,21 32,35 7,21" fill={glyphFill} />
-        {/* Stacked 0/1 knapsack packing blocks */}
-        <rect x="11" y="38.5" width="26.5" height="8.5" rx="2" fill={glyphFill} />
-        <rect x="40.5" y="38.5" width="12.5" height="8.5" rx="2" fill={glyphFill} fillOpacity="0.42" />
-        <rect x="11" y="50" width="42" height="8.5" rx="2" fill={glyphFill} />
+        <rect x="0" y="0" width="64" height="64" rx="12" fill={tileFill} />
+        <rect x="1" y="1" width="62" height="62" rx="11" stroke={tileStroke} strokeWidth="2" />
+        {/* Interlocking architectural S monogram */}
+        <polygon points="11,10 53,10 45,20 22,20 22,27 32,27 24,37 11,37" fill={glyphFill} />
+        <polygon points="53,54 11,54 19,44 42,44 42,37 32,37 40,27 53,27" fill={glyphFill} />
       </svg>
 
       {showText && (
