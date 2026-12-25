@@ -4,11 +4,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Calculator,
-  CalendarClock,
   Check,
   ChevronDown,
   Copy,
-  FileText,
   Home,
   Layers,
   Lock,
@@ -78,9 +76,8 @@ const MODULE_CARDS = [
     desc: 'Searches real U.S. institutions and projected major salaries directly from plan.gradbuddy.io with two-step grant preservation.',
     fonts: 'HiGHS-WASM + Signed URL',
     swatches: ['#08090a', '#0f1012', '#4dea9c', '#118d4f', '#fafafa'],
-    icon: Scale,
-    previewLabel: 'TWO-STEP GRANT PRESERVATION',
-    previewRows: ['1. Baseline call → capture grants', '2. Append awards → solve net loan'],
+    image: '/module-gradbuddy.jpg',
+    imageAlt: 'Two-step grant preservation: 01 Baseline call captures grants, 02 Append awards solves net loan',
   },
   {
     id: 'knapsack',
@@ -91,9 +88,8 @@ const MODULE_CARDS = [
     desc: 'Pack your real scholarship list inside your weekly essay budget using exact dynamic programming, risk modes, and lock/exclude toggles.',
     fonts: '0.5h Grid + Pareto Frontier',
     swatches: ['#08090a', '#18181b', '#828fff', '#5e6ad2', '#fafafa'],
-    icon: Calculator,
-    previewLabel: 'MAX EXPECTED $/HOUR',
-    previewRows: ['Cap: 200 items · O(N × W)', 'Risk: Conservative / Balanced / Upside'],
+    image: '/module-knapsack.jpg',
+    imageAlt: 'Max expected dollars per hour: DP cap 200 items O(N × W), modes Conservative, Balanced, Upside',
   },
   {
     id: 'compare',
@@ -104,9 +100,8 @@ const MODULE_CARDS = [
     desc: 'Save up to 4 real GradBuddy offers and inspect net 4-year cost, grants, stacked EV, and Federal vs. Private loan mix side-by-side.',
     fonts: 'Recharts + Flip Matrix',
     swatches: ['#08090a', '#0f172a', '#00d4ff', '#533afd', '#fafafa'],
-    icon: Layers,
-    previewLabel: 'HEAD-TO-HEAD OFFERS',
-    previewRows: ['Up to 4 live API snapshots', 'Highlights lowest net borrowed'],
+    image: '/module-compare.jpg',
+    imageAlt: 'Head-to-head offers: up to 4 live API snapshots, highlights lowest net borrowed',
   },
   {
     id: 'exports',
@@ -117,9 +112,8 @@ const MODULE_CARDS = [
     desc: 'Import existing scholarships via RFC-4180 CSV (formula-injection hardened) and export deadlines as .ics with 3-day VALARM reminders.',
     fonts: 'RFC-5545 + RFC-4180',
     swatches: ['#08090a', '#18181b', '#d97757', '#6a9bcc', '#fafafa'],
-    icon: CalendarClock,
-    previewLabel: 'DEADLINE AUTOMATION',
-    previewRows: ['Export deadlines → Google/Apple Cal', 'CSV import neutralizes = + - @ cells'],
+    image: '/module-exports.jpg',
+    imageAlt: 'Deadline automation: .ics deadlines to Google or Apple Calendar, CSV neutralizes formula cells',
   },
   {
     id: 'appeal',
@@ -130,9 +124,8 @@ const MODULE_CARDS = [
     desc: 'Generate tailored financial aid appeal letters from your live cost gap and share #plan= links that exclude household income by default.',
     fonts: 'Zod Validated Hash',
     swatches: ['#08090a', '#111215', '#50e3c2', '#0070f3', '#fafafa'],
-    icon: FileText,
-    previewLabel: 'PRIVACY-FIRST SHARING',
-    previewRows: ['Tailored aid reconsideration draft', 'Income excluded from share hash'],
+    image: '/module-appeal.jpg',
+    imageAlt: 'Privacy-first sharing: tailored aid appeal letter draft, income excluded from #plan share hash',
   },
   {
     id: 'security',
@@ -143,9 +136,8 @@ const MODULE_CARDS = [
     desc: 'Zero backend database storing student income. Salted Web Crypto PBKDF2-SHA256 (600,000 iterations), strict CSP, and self-service wipe.',
     fonts: 'Web Crypto + Zod v4',
     swatches: ['#08090a', '#18181b', '#10b981', '#38bdf8', '#fafafa'],
-    icon: ShieldCheck,
-    previewLabel: 'NO CENTRAL ADMIN DB',
-    previewRows: ['PBKDF2-SHA256 · 600,000 iters', 'Prototype-safe JSON + strict CSP'],
+    image: '/module-security.jpg',
+    imageAlt: 'No central admin DB: PBKDF2-SHA256 with 600,000 iterations, prototype-safe JSON and strict CSP',
   },
 ] as const;
 
@@ -679,9 +671,7 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
               </div>
 
               <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                {MODULE_CARDS.map((mod) => {
-                  const Icon = mod.icon;
-                  return (
+                {MODULE_CARDS.map((mod) => (
                     <article
                       key={mod.id}
                       className="group flex h-full flex-col justify-between bg-[var(--ui-bg)] ui-brackets ui-dashed transition-colors hover:bg-[var(--ui-surface)]/70"
@@ -702,20 +692,12 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                               <span>{mod.status}</span>
                             </span>
                           </div>
-                          <div className="p-3.5 bg-[var(--ui-bg)] space-y-2 min-h-[88px] flex flex-col justify-between font-mono">
-                            <div className="flex items-center justify-between text-[9.5px] text-[var(--ui-faint)]">
-                              <span>{mod.previewLabel}</span>
-                              <Icon className="h-3.5 w-3.5 text-[var(--ui-ink)]" />
-                            </div>
-                            <div className="space-y-1">
-                              {mod.previewRows.map((row) => (
-                                <div key={row} className="flex items-center gap-1.5 text-[10.5px] text-[var(--ui-muted)]">
-                                  <span className="h-1.5 w-1.5 shrink-0" style={{ backgroundColor: mod.dot }} />
-                                  <span className="truncate">{row}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
+                          <img
+                            src={mod.image}
+                            alt={mod.imageAlt}
+                            loading="lazy"
+                            className="block w-full aspect-[16/9] object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02]"
+                          />
                         </div>
                       </div>
 
@@ -755,8 +737,7 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                         </div>
                       </div>
                     </article>
-                  );
-                })}
+                ))}
               </div>
             </div>
           </section>
