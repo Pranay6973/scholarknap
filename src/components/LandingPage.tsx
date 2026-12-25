@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { AppShellSidebar, type SidebarNavGroup } from '@/components/AppShellSidebar';
 import { BrandLogo } from '@/components/BrandLogo';
+import { GitHubLink } from '@/components/GitHubLink';
 import { SiteFooter } from '@/components/SiteFooter';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
@@ -315,6 +316,7 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
                 <span>API Status</span>
               </a>
 
+              <GitHubLink />
               <ThemeToggle />
 
               <button

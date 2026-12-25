@@ -20,6 +20,7 @@ import { AuthPage } from '@/components/AuthPage';
 import { BrandLogo } from '@/components/BrandLogo';
 import { CompareView } from '@/components/CompareView';
 import { ConfirmModal } from '@/components/ConfirmModal';
+import { GitHubLink } from '@/components/GitHubLink';
 import { KnapsackLabView } from '@/components/KnapsackLabView';
 import { LandingPage } from '@/components/LandingPage';
 import { OnboardingPage } from '@/components/OnboardingPage';
@@ -633,6 +634,7 @@ export default function App() {
                   <span>API</span>
                 </a>
 
+                <GitHubLink />
                 <ThemeToggle />
 
                 <button

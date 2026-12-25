@@ -1,4 +1,5 @@
 import { BrandLogo } from '@/components/BrandLogo';
+import { GitHubLink } from '@/components/GitHubLink';
 import { useTheme } from '@/lib/theme';
 
 interface FooterLink {
@@ -95,6 +96,9 @@ export function SiteFooter({ mode, onNavigate }: SiteFooterProps) {
             <p className="max-w-xs font-mono text-xs leading-relaxed text-[var(--ui-muted)]">
               Exact 0/1 knapsack scholarship optimization, live GradBuddy HiGHS-WASM planning, and local-first privacy.
             </p>
+            <div className="pt-1">
+              <GitHubLink variant="footer" />
+            </div>
           </div>
 
           <div className="md:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-6 font-mono text-xs">

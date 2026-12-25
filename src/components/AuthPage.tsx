@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { ArrowLeft, Eye, EyeOff, Lock, ShieldCheck } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { GitHubLink } from '@/components/GitHubLink';
 import { SiteFooter } from '@/components/SiteFooter';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { registerAccount, signInAccount, type AuthSession } from '@/lib/auth';
@@ -61,7 +62,10 @@ export function AuthPage({ initialMode, onAuthenticated, onBack }: AuthPageProps
             <BrandLogo size={32} />
           </div>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-2">
+            <GitHubLink />
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, Search } from 'lucide-react';
 import { BrandLogo } from '@/components/BrandLogo';
+import { GitHubLink } from '@/components/GitHubLink';
 import { SiteFooter } from '@/components/SiteFooter';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { US_STATES } from '@/data/constants';
@@ -143,6 +144,7 @@ export function OnboardingPage({
             </span>
           </div>
           <div className="flex items-center gap-2">
+            <GitHubLink />
             <ThemeToggle />
             <button
               type="button"
