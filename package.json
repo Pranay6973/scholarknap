@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Optimal College Funding & Scholarship Knapsack Engine — powered by the GradBuddy Plan API and React Bits UI.",
+  "description": "Optimal college funding & 0/1 scholarship knapsack engine powered by the live GradBuddy Plan API.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
