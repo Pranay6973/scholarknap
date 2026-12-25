@@ -37,7 +37,7 @@ html[data-theme="dark"] {
   --ui-btn-bg: #262a31;
   --ui-btn-fg: #f4f4f5;
   --ui-btn-hover: #323741;
-  --ui-code-bg: #050507;
+  --ui-code-bg: #16181d;
   --ui-code-fg: #f4f4f5;
   --ui-info-bg: rgba(56, 189, 248, 0.08);
   --ui-info-border: rgba(56, 189, 248, 0.36);
@@ -74,7 +74,7 @@ html[data-theme="light"] {
   --ui-btn-bg: #3f3f46;
   --ui-btn-fg: #ffffff;
   --ui-btn-hover: #52525b;
-  --ui-code-bg: #09090b;
+  --ui-code-bg: #3f3f46;
   --ui-code-fg: #ffffff;
   --ui-info-bg: #ffffff;
   --ui-info-border: rgba(3, 105, 161, 0.45);
