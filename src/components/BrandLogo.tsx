@@ -33,13 +33,14 @@ export function BrandLogo({
         className="shrink-0"
         aria-hidden="true"
       >
-        <rect x="4" y="4" width="56" height="56" rx="12" fill={tileFill} stroke={tileStroke} strokeWidth="1.5" />
+        <rect x="0" y="0" width="64" height="64" rx="11" fill={tileFill} />
+        <rect x="1" y="1" width="62" height="62" rx="10" stroke={tileStroke} strokeWidth="2" />
         {/* Geometric graduation diamond */}
-        <polygon points="32,14 48,22.5 32,31 16,22.5" fill={glyphFill} />
+        <polygon points="32,7 57,21 32,35 7,21" fill={glyphFill} />
         {/* Stacked 0/1 knapsack packing blocks */}
-        <rect x="19" y="34" width="16" height="6.5" rx="1.5" fill={glyphFill} />
-        <rect x="37.5" y="34" width="7.5" height="6.5" rx="1.5" fill={glyphFill} fillOpacity="0.42" />
-        <rect x="19" y="43" width="26" height="6.5" rx="1.5" fill={glyphFill} />
+        <rect x="11" y="38.5" width="26.5" height="8.5" rx="2" fill={glyphFill} />
+        <rect x="40.5" y="38.5" width="12.5" height="8.5" rx="2" fill={glyphFill} fillOpacity="0.42" />
+        <rect x="11" y="50" width="42" height="8.5" rx="2" fill={glyphFill} />
       </svg>
 
       {showText && (

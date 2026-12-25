@@ -1,7 +1,16 @@
-# ScholarKnap
+<p align="center">
+  <img src="public/favicon.svg" alt="ScholarKnap logo" width="84" height="84" />
+</p>
 
-> **Pack your optimal college funding stack.**  
-> **Live Demo:** [https://scholarknap.vercel.app/](https://scholarknap.vercel.app/)  
+<h1 align="center">ScholarKnap</h1>
+
+<p align="center">
+  <strong>Pack your optimal college funding stack.</strong><br/>
+  <a href="https://scholarknap.vercel.app/">Live Demo</a> &middot;
+  <a href="SECURITY.md">Security</a> &middot;
+  <a href="LICENSE">MIT License</a>
+</p>
+
 > **Built and engineered by Pranay Gupta** (Class 10, India — **Middle / High School** division)  
 > Built for **Cosmo Hacks 2026** (*Tech for Student & Community Life* + **GradBuddy Track**).
 
