@@ -244,11 +244,11 @@ export function KnapsackLabView({
     <div className="space-y-8">
       {/* Control Deck */}
       <BorderGlow
-        glowColor="170 75 50"
-        backgroundColor={isDark ? 'rgba(11, 18, 32, 0.94)' : 'rgba(255, 255, 255, 0.97)'}
+        glowColor="166 58 34"
+        backgroundColor={isDark ? '#0e131b' : '#ffffff'}
         borderRadius={22}
-        colors={isDark ? ['#2dd4bf', '#38bdf8', '#fbbf24'] : ['#0d9488', '#0284c7', '#6366f1']}
-        fillOpacity={isDark ? 0.35 : 0.2}
+        colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
+        fillOpacity={isDark ? 0.16 : 0.05}
       >
         <div className="p-6 md:p-8 space-y-6">
           <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">

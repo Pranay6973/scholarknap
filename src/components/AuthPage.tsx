@@ -75,11 +75,11 @@ export function AuthPage({ initialMode, onAuthenticated, onBack }: AuthPageProps
         <AnimatedContent distance={18} duration={0.45} ease="power2.out">
           <div className="w-full max-w-md">
             <BorderGlow
-              glowColor="170 75 48"
-              backgroundColor={isDark ? 'rgba(11, 18, 32, 0.96)' : 'rgba(255, 255, 255, 0.98)'}
+              glowColor="166 58 34"
+              backgroundColor={isDark ? '#0e131b' : '#ffffff'}
               borderRadius={24}
-              colors={isDark ? ['#2dd4bf', '#38bdf8'] : ['#0d9488', '#0284c7']}
-              fillOpacity={isDark ? 0.35 : 0.2}
+              colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
+              fillOpacity={isDark ? 0.18 : 0.05}
             >
               <div className="p-7 sm:p-8 space-y-6">
                 <div className="text-center space-y-2.5">

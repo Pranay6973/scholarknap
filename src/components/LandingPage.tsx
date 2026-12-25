@@ -70,7 +70,7 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
   return (
     <div className="min-h-screen flex flex-col">
       {/* Sticky Marketing Navbar */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/70 bg-white/75 dark:bg-[#05080f]/75 backdrop-blur-xl transition-colors duration-300">
+      <header className="sticky top-0 z-40 border-b border-stone-200 dark:border-slate-800/80 bg-[#f7f7f5]/90 dark:bg-[#080b10]/85 backdrop-blur-xl transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <BrandLogo size={36} subtitle="College Funding Optimizer" />
 
@@ -212,11 +212,11 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
 
         {/* How It Works */}
         <BorderGlow
-          glowColor="170 75 48"
-          backgroundColor={isDark ? 'rgba(11, 18, 32, 0.92)' : 'rgba(255, 255, 255, 0.96)'}
+          glowColor="166 58 34"
+          backgroundColor={isDark ? '#0e131b' : '#ffffff'}
           borderRadius={24}
-          colors={isDark ? ['#2dd4bf', '#38bdf8', '#a78bfa'] : ['#0d9488', '#0284c7', '#6366f1']}
-          fillOpacity={isDark ? 0.3 : 0.18}
+          colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
+          fillOpacity={isDark ? 0.18 : 0.06}
         >
           <section className="p-8 sm:p-10 space-y-8">
             <div className="max-w-xl">
@@ -268,7 +268,7 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200/80 dark:border-slate-800/70 bg-white/70 dark:bg-slate-950/60 backdrop-blur-sm">
+      <footer className="mt-auto border-t border-stone-200 dark:border-slate-800/80 bg-white dark:bg-[#080b10]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
           <div className="flex items-center gap-2">
             <BrandLogo size={22} />

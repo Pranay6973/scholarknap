@@ -513,11 +513,11 @@ export function PlannerView({
         {plan && monteCarlo && (
           <>
             <BorderGlow
-              glowColor="170 80 50"
-              backgroundColor={isDark ? 'rgba(11, 18, 32, 0.94)' : 'rgba(255, 255, 255, 0.98)'}
+              glowColor="166 58 34"
+              backgroundColor={isDark ? '#0e131b' : '#ffffff'}
               borderRadius={22}
-              colors={isDark ? ['#2dd4bf', '#38bdf8', '#a78bfa'] : ['#0d9488', '#0284c7', '#6366f1']}
-              fillOpacity={isDark ? 0.35 : 0.2}
+              colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
+              fillOpacity={isDark ? 0.16 : 0.05}
             >
               <div className="p-5 sm:p-7 space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">

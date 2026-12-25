@@ -11,26 +11,28 @@
 :root,
 html.dark {
   color-scheme: dark;
-  --sk-bg: #05080f;
-  --sk-surface: rgba(11, 18, 32, 0.88);
-  --sk-surface-elevated: rgba(15, 23, 42, 0.92);
-  --sk-border: rgba(148, 163, 184, 0.16);
-  --sk-text: #f1f5f9;
+  --sk-bg: #080b10;
+  --sk-surface: #0e131b;
+  --sk-surface-muted: #141b26;
+  --sk-border: rgba(148, 163, 184, 0.14);
+  --sk-border-strong: rgba(148, 163, 184, 0.24);
+  --sk-text: #f8fafc;
   --sk-text-muted: #94a3b8;
-  --sk-accent: #2dd4bf;
-  --sk-accent-soft: rgba(45, 212, 191, 0.14);
+  --sk-accent: #10b981;
+  --sk-accent-ink: #022c22;
 }
 
 html.light {
   color-scheme: light;
-  --sk-bg: #f6f9fc;
-  --sk-surface: rgba(255, 255, 255, 0.92);
-  --sk-surface-elevated: #ffffff;
-  --sk-border: rgba(15, 23, 42, 0.09);
-  --sk-text: #0f172a;
-  --sk-text-muted: #475569;
-  --sk-accent: #0d9488;
-  --sk-accent-soft: rgba(13, 148, 136, 0.11);
+  --sk-bg: #f7f7f5;
+  --sk-surface: #ffffff;
+  --sk-surface-muted: #f2f2ef;
+  --sk-border: #e5e5e0;
+  --sk-border-strong: #d4d4cd;
+  --sk-text: #111827;
+  --sk-text-muted: #52525b;
+  --sk-accent: #0f766e;
+  --sk-accent-ink: #ffffff;
 }
 
 @layer base {
@@ -44,7 +46,7 @@ html.light {
     background-color: var(--sk-bg);
     color: var(--sk-text);
     overflow-x: hidden;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.28s ease, color 0.28s ease;
   }
 
   .tabular-nums {
@@ -52,89 +54,81 @@ html.light {
   }
 }
 
-/* Smooth animated ambient light/dark gradient mesh so Light Mode feels genuinely alive & crafted */
-@keyframes sk-float-slow {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(28px, -18px, 0) scale(1.06);
-  }
+/* Crisp editorial architectural dot texture (subtle, crafted — zero neon AI blobs) */
+.sk-editorial-bg {
+  background-size: 28px 28px;
 }
 
-@keyframes sk-float-reverse {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-24px, 22px, 0) scale(1.05);
-  }
-}
-
-@keyframes sk-grid-drift {
-  0% {
-    background-position: 0px 0px;
-  }
-  100% {
-    background-position: 48px 48px;
-  }
-}
-
-.sk-orb-a {
-  animation: sk-float-slow 16s ease-in-out infinite;
-}
-
-.sk-orb-b {
-  animation: sk-float-reverse 20s ease-in-out infinite;
-}
-
-.sk-ambient-grid {
-  background-size: 48px 48px;
-  animation: sk-grid-drift 28s linear infinite;
-}
-
-html.dark .sk-ambient-grid {
+html.light .sk-editorial-bg {
+  background-color: #f7f7f5;
   background-image:
-    linear-gradient(to right, rgba(45, 212, 191, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px);
+    radial-gradient(ellipse 90% 50% at 50% -10%, rgba(15, 118, 110, 0.055), transparent 70%),
+    radial-gradient(#d6d3d1 0.85px, transparent 0.85px);
 }
 
-html.light .sk-ambient-grid {
+html.dark .sk-editorial-bg {
+  background-color: #080b10;
   background-image:
-    linear-gradient(to right, rgba(13, 148, 136, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(2, 132, 199, 0.055) 1px, transparent 1px);
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(16, 185, 129, 0.09), transparent 70%),
+    radial-gradient(rgba(148, 163, 184, 0.14) 0.8px, transparent 0.8px);
+}
+
+/* Subtle tasteful page-enter & card motion in BOTH Light & Dark modes */
+@keyframes sk-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sk-view-enter {
+  animation: sk-rise-in 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sk-orb-a,
-  .sk-orb-b,
-  .sk-ambient-grid {
+  .sk-view-enter {
     animation: none;
   }
 }
 
-/* Crisp elevated card styling tailored separately for Light & Dark */
+/* Crisp fintech panel styling */
 .sk-panel {
   background-color: var(--sk-surface);
   border: 1px solid var(--sk-border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
 
 html.light .sk-panel {
   box-shadow:
-    0 1px 2px rgba(15, 23, 42, 0.04),
-    0 10px 28px -12px rgba(15, 23, 42, 0.09);
+    0 1px 2px rgba(17, 24, 39, 0.04),
+    0 8px 24px -16px rgba(17, 24, 39, 0.12);
+}
+
+html.light .sk-panel:hover {
+  border-color: var(--sk-border-strong);
+  box-shadow:
+    0 2px 4px rgba(17, 24, 39, 0.05),
+    0 14px 30px -18px rgba(17, 24, 39, 0.16);
 }
 
 html.dark .sk-panel {
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.04) inset,
-    0 14px 36px -18px rgba(0, 0, 0, 0.55);
+    0 1px 0 rgba(255, 255, 255, 0.03) inset,
+    0 14px 32px -20px rgba(0, 0, 0, 0.65);
 }
 
-/* Custom subtle scrollbars */
+html.dark .sk-panel:hover {
+  border-color: var(--sk-border-strong);
+}
+
+/* Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -145,22 +139,22 @@ html.dark .sk-panel {
 }
 
 html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(45, 212, 191, 0.28);
+  background: rgba(148, 163, 184, 0.28);
   border-radius: 999px;
 }
 
 html.light ::-webkit-scrollbar-thumb {
-  background: rgba(13, 148, 136, 0.3);
+  background: rgba(15, 23, 42, 0.18);
   border-radius: 999px;
 }
 
 html.dark ::selection {
-  background: rgba(45, 212, 191, 0.28);
-  color: #f0fdfa;
+  background: rgba(16, 185, 129, 0.28);
+  color: #ecfdf5;
 }
 
 html.light ::selection {
-  background: rgba(13, 148, 136, 0.18);
+  background: rgba(15, 118, 110, 0.16);
   color: #042f2e;
 }
 

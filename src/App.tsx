@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
-import Aurora from '@/components/reactbits/Aurora';
+import { Moon, Sun, Building2 } from 'lucide-react';
 import ClickSpark from '@/components/reactbits/ClickSpark';
 import PillNav from '@/components/reactbits/PillNav';
 import StatusMark from '@/components/reactbits/StatusMark';
@@ -358,48 +357,23 @@ export default function App() {
     notify('Saved offer', `${shortSchool} added to Compare (${workspace.offers.length + 1}/4).`);
   }, [plan, profile, workspace.offers.length, knapsack.totalExpectedSavings, persistWorkspace, notify]);
 
-  // Ambient Animated Background shared cleanly across ALL views (Dark AND Light!)
+  // Editorial crisp background (warm paper alabaster in light mode, deep obsidian in dark mode — zero neon AI blobs)
   const backdrop = (
-    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Crisp animated grid mesh visible in both modes */}
-      <div className="absolute inset-0 sk-ambient-grid" />
-      {/* Smooth floating radial light/dark orbs so Light Mode feels genuinely alive */}
-      <div
-        className={`sk-orb-a absolute -top-28 -left-24 h-[420px] w-[420px] rounded-full blur-3xl ${
-          isDark ? 'bg-teal-500/20' : 'bg-teal-400/28'
-        }`}
-      />
-      <div
-        className={`sk-orb-b absolute top-1/3 -right-28 h-[460px] w-[460px] rounded-full blur-3xl ${
-          isDark ? 'bg-sky-500/18' : 'bg-sky-400/26'
-        }`}
-      />
-      <div
-        className={`sk-orb-a absolute -bottom-32 left-1/3 h-[380px] w-[380px] rounded-full blur-3xl ${
-          isDark ? 'bg-indigo-500/16' : 'bg-indigo-300/24'
-        }`}
-      />
-      {/* WebGL Aurora ribbon on dark mode for depth */}
-      {isDark && (
-        <div className="absolute inset-0 opacity-35">
-          <Aurora colorStops={['#0d9488', '#0284c7', '#1e1b4b']} amplitude={0.85} blend={0.55} speed={0.4} height={0.45} />
-        </div>
-      )}
-    </div>
+    <div className="pointer-events-none fixed inset-0 z-0 sk-editorial-bg" aria-hidden="true" />
   );
 
   // Route 1: Signed-out Landing & Auth
   if (!session) {
     return (
       <ClickSpark
-        sparkColor={isDark ? ['#2dd4bf', '#38bdf8', '#fbbf24'] : ['#0d9488', '#0284c7', '#6366f1']}
+        sparkColor={isDark ? ['#10b981', '#38bdf8', '#fbbf24'] : ['#0f766e', '#0369a1', '#b45309']}
         sparkCount={8}
         sparkRadius={22}
-        duration={400}
+        duration={380}
       >
-        <div className="relative min-h-screen bg-[#f6f9fc] dark:bg-[#05080f] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+        <div className="relative min-h-screen flex flex-col bg-[#f7f7f5] dark:bg-[#080b10] text-slate-900 dark:text-slate-100 transition-colors duration-300">
           {backdrop}
-          <div className="relative z-10">
+          <div className="relative z-10 flex-1 flex flex-col">
             {publicView === 'landing' ? (
               <LandingPage apiStatus={apiStatus} onGoAuth={(mode) => setPublicView(mode)} />
             ) : (
@@ -419,14 +393,14 @@ export default function App() {
   if (!session.onboardingComplete || !profile) {
     return (
       <ClickSpark
-        sparkColor={isDark ? ['#2dd4bf', '#38bdf8', '#fbbf24'] : ['#0d9488', '#0284c7', '#6366f1']}
+        sparkColor={isDark ? ['#10b981', '#38bdf8', '#fbbf24'] : ['#0f766e', '#0369a1', '#b45309']}
         sparkCount={8}
         sparkRadius={20}
-        duration={380}
+        duration={360}
       >
-        <div className="relative min-h-screen bg-[#f6f9fc] dark:bg-[#05080f] text-slate-900 dark:text-slate-100 transition-colors duration-300">
+        <div className="relative min-h-screen flex flex-col bg-[#f7f7f5] dark:bg-[#080b10] text-slate-900 dark:text-slate-100 transition-colors duration-300">
           {backdrop}
-          <div className="relative z-10">
+          <div className="relative z-10 flex-1 flex flex-col">
             <OnboardingPage
               userName={session.fullName}
               colleges={colleges}
@@ -469,11 +443,11 @@ export default function App() {
       sparkRadius={20}
       duration={380}
     >
-      <div className="relative min-h-screen bg-[#f6f9fc] dark:bg-[#05080f] text-slate-900 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
+      <div className="relative min-h-screen flex flex-col bg-[#f7f7f5] dark:bg-[#080b10] text-slate-900 dark:text-slate-100 overflow-x-clip transition-colors duration-300">
         {backdrop}
 
         {/* Clean Authenticated Navbar */}
-        <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/70 bg-white/75 dark:bg-[#05080f]/80 backdrop-blur-xl transition-colors duration-300">
+        <header className="sticky top-0 z-40 border-b border-stone-200 dark:border-slate-800/80 bg-[#f7f7f5]/90 dark:bg-[#080b10]/85 backdrop-blur-xl transition-colors duration-300">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             <button
               type="button"
@@ -481,13 +455,7 @@ export default function App() {
               className="shrink-0 cursor-pointer"
               aria-label="ScholarKnap Home"
             >
-              <BrandLogo
-                size={34}
-                subtitle={(() => {
-                  const clean = profile.collegeName.replace(/^The\s+/i, '');
-                  return clean.length > 24 ? `${clean.slice(0, 23).trim()}…` : clean;
-                })()}
-              />
+              <BrandLogo size={34} subtitle="Funding Workspace" />
             </button>
 
             <div className="hidden lg:flex items-center justify-center">
@@ -502,11 +470,12 @@ export default function App() {
                   setActiveTab(navTabs[idx] ?? 'planner');
                 }}
                 theme={theme}
-                surface="glass"
+                surface="solid"
                 layout="joined"
                 size="sm"
-                highlightColor={isDark ? '#2dd4bf' : '#0d9488'}
-                highlightTextColor={isDark ? '#041214' : '#ffffff'}
+                highlightColor={isDark ? '#10b981' : '#0f766e'}
+                highlightTextColor={isDark ? '#022c22' : '#ffffff'}
+                barColor={isDark ? '#111827' : '#ffffff'}
                 textColor={isDark ? '#cbd5e1' : '#334155'}
                 indicator="pill"
                 hoverEffect="glide"
@@ -516,15 +485,15 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700/70 bg-white/90 dark:bg-slate-950/75 px-3 py-1.5 shadow-sm">
+              <div className="hidden sm:inline-flex items-center gap-2 rounded-full border border-stone-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-3 py-1.5 shadow-sm">
                 <StatusMark
                   status={apiStatus === 'checking' ? 'running' : apiStatus === 'live' ? 'done' : 'failed'}
-                  doneColor={isDark ? '#2dd4bf' : '#0d9488'}
+                  doneColor={isDark ? '#10b981' : '#0f766e'}
                   errorColor="#d97706"
                   size={13}
                   strike={false}
                   label={
-                    <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                    <span className="text-[11px] font-mono text-stone-700 dark:text-slate-300 whitespace-nowrap">
                       {apiStatus === 'live' ? 'GradBuddy Live' : apiStatus === 'checking' ? 'Connecting…' : 'API Offline'}
                     </span>
                   }
@@ -535,7 +504,7 @@ export default function App() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90 text-slate-700 dark:text-amber-300 hover:border-teal-500/60 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-sm"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-stone-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-stone-700 dark:text-amber-300 hover:border-teal-600/60 hover:scale-105 active:scale-95 transition-all cursor-pointer shadow-sm"
               >
                 {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
@@ -543,7 +512,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setActiveTab('activity')}
-                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full bg-teal-600 dark:bg-teal-400 text-white dark:text-slate-950 text-xs font-bold uppercase shadow-sm cursor-pointer"
+                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-full bg-teal-700 dark:bg-emerald-500 text-white dark:text-slate-950 text-xs font-bold uppercase shadow-sm cursor-pointer"
                 title={`${session.fullName} — Account & Activity`}
                 aria-label="Account & Activity"
               >
@@ -553,7 +522,7 @@ export default function App() {
           </div>
 
           {/* Responsive Tablet/Mobile Tab Strip */}
-          <div className="lg:hidden border-t border-slate-200/70 dark:border-slate-800/70 px-3 py-2 overflow-x-auto">
+          <div className="lg:hidden border-t border-stone-200 dark:border-slate-800/70 px-3 py-2 overflow-x-auto bg-white/80 dark:bg-[#080b10]/80">
             <div className="flex items-center gap-1.5 min-w-max mx-auto justify-center">
               {navTabs.map((tabId, idx) => (
                 <button
@@ -562,8 +531,8 @@ export default function App() {
                   onClick={() => setActiveTab(tabId)}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap cursor-pointer ${
                     activeTab === tabId
-                      ? 'bg-teal-600 dark:bg-teal-400 text-white dark:text-slate-950'
-                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800/80'
+                      ? 'bg-teal-700 dark:bg-emerald-500 text-white dark:text-slate-950'
+                      : 'text-stone-600 dark:text-slate-300 hover:bg-stone-200/70 dark:hover:bg-slate-800/80'
                   }`}
                 >
                   {navItems[idx].label}
@@ -573,8 +542,33 @@ export default function App() {
           </div>
         </header>
 
-        {/* Main Workspace */}
-        <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7 pb-20 space-y-8">
+        {/* Main Workspace (flex-1 pins footer cleanly to the bottom on EVERY page) */}
+        <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16 space-y-6">
+          {/* Complete, Untruncated Active University Header Bar */}
+          <div className="sk-panel rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-start sm:items-center gap-3 min-w-0">
+              <div className="h-10 w-10 rounded-xl bg-teal-700/10 dark:bg-emerald-500/15 border border-teal-700/20 dark:border-emerald-400/25 flex items-center justify-center shrink-0">
+                <Building2 className="w-5 h-5 text-teal-700 dark:text-emerald-400" />
+              </div>
+              <div className="min-w-0">
+                <div className="text-[10px] font-mono uppercase tracking-widest text-stone-500 dark:text-slate-400">
+                  Active Target Institution
+                </div>
+                <h1 className="text-base sm:text-lg font-bold text-stone-900 dark:text-white leading-snug break-words">
+                  {profile.collegeName}
+                </h1>
+                <p className="text-xs text-stone-600 dark:text-slate-400">
+                  {profile.majorName} · {profile.degreeType === 'bachelors' ? "Bachelor's" : profile.degreeType === 'associates' ? "Associate's" : "Master's"} · {profile.homeState} resident · {profile.housing.replace(/_/g, ' ')}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0 text-xs font-mono">
+              <span className="rounded-lg bg-stone-100 dark:bg-slate-800/80 border border-stone-200 dark:border-slate-700 px-2.5 py-1 text-stone-700 dark:text-slate-300">
+                IPEDS #{profile.collegeId}
+              </span>
+            </div>
+          </div>
+
           {/* Compact Real KPI Summary */}
           <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Workspace metrics">
             <div className="sk-panel rounded-2xl p-4 sm:p-5">
@@ -626,6 +620,7 @@ export default function App() {
             </div>
           </section>
 
+          <div key={activeTab} className="sk-view-enter">
           {activeTab === 'planner' && (
             <PlannerView
               profile={profile}
@@ -713,9 +708,10 @@ export default function App() {
               onNotify={notify}
             />
           )}
+          </div>
         </main>
 
-        <footer className="relative z-10 border-t border-slate-200/80 dark:border-slate-800/70 bg-white/75 dark:bg-slate-950/60 backdrop-blur-sm">
+        <footer className="relative z-10 mt-auto border-t border-stone-200 dark:border-slate-800/80 bg-white/90 dark:bg-[#080b10]/90 backdrop-blur-sm">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600 dark:text-slate-400">
             <div className="flex items-center gap-2">
               <BrandLogo size={20} />

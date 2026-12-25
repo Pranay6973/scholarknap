@@ -207,11 +207,11 @@ export function AppealCommunityView({
         </SpotlightCard>
 
         <BorderGlow
-          glowColor="170 70 48"
-          backgroundColor={isDark ? 'rgba(11, 18, 32, 0.94)' : 'rgba(255, 255, 255, 0.98)'}
+          glowColor="166 58 34"
+          backgroundColor={isDark ? '#0e131b' : '#ffffff'}
           borderRadius={22}
-          colors={isDark ? ['#2dd4bf', '#38bdf8'] : ['#0d9488', '#0284c7']}
-          fillOpacity={isDark ? 0.3 : 0.18}
+          colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
+          fillOpacity={isDark ? 0.16 : 0.05}
           className="xl:col-span-7"
         >
           <div className="p-5 sm:p-6 space-y-4">
