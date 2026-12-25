@@ -25,12 +25,13 @@ Millions of high school and college students — especially first-generation and
 Inspired by **Cosmo Hacks 2026's** theme (*Tech for Student & Community Life*) and **GradBuddy's** workshop (*"Packing Your Knapsack for College: Big Life Decisions as Optimization Problems"*), we built **ScholarKnap**.
 
 ### What It Does
+- **Zero-Mock-Data, Local-First Privacy**: Starts completely blank on signup — no fake scholarships, no dummy offers, no pre-filled activity. Accounts use salted Web Crypto **PBKDF2-SHA256 (600,000 iterations)** locally with no central database storing family income.
 - **Live GradBuddy College & Aid Planner**: Searches thousands of real U.S. colleges and major salaries via the live `plan.gradbuddy.io` HiGHS-WASM engine, models housing & 2+2 community college transfer strategies, and generates cryptographically signed GradBuddy plan links.
-- **Exact 0/1 Knapsack Dynamic Programming Lab**: Students enter their real application time budget (e.g., 20 hours), eligibility tags, and risk mode (`Safe` / `Balanced` / `Upside`). ScholarKnap solves the exact DP knapsack to pack the optimal combination of grants, community awards, work-study roles, and fellowships — displaying the **Pareto Frontier** and **marginal +5 hour gain**.
+- **Exact 0/1 Knapsack Dynamic Programming Lab**: Students enter their real scholarships (manually or via formula-safe RFC-4180 CSV import), set their real application time budget (e.g., 15 hours), and choose a risk mode (`Safe` / `Balanced` / `Upside`). ScholarKnap solves the exact DP knapsack to pack the optimal subset — displaying the **Pareto Frontier**, **marginal +5 hour gain**, lock/exclude toggles, and an **`Inspect DP Math`** recurrence viewer.
 - **Two-Step Grant Preservation**: Automatically fetches GradBuddy's baseline estimated institutional grant first, then appends external knapsack awards so outside scholarships never accidentally wipe out institutional aid.
 - **Monte Carlo Repayment Simulator**: Runs 500 seeded trials modeling salary shocks, wage growth variance, and interest-rate drift — charting P10/P50/P90 balance curves and the probability of staying under the **10% CFPB comfort rule** and **20% GradBuddy DTI guideline**.
-- **Multi-Offer Head-to-Head Comparator**: Snapshot up to 4 live GradBuddy offers side by side with flip-cards revealing federal vs. private loan mixes.
-- **Financial Aid Appeal Studio & Privacy-First Sharing**: Generates a safe, data-backed appeal letter grounded in the student's net price gap and encodes non-PII plan snapshots into zero-backend URL hashes for counselors, parents, and peers.
+- **Actionable Calendar Export & Head-to-Head Compare**: Export packed scholarship deadlines as RFC-5545 **`.ics`** calendar files (with 3-day `VALARM` reminders) and snapshot up to 4 live GradBuddy offers side by side with flip-cards revealing federal vs. private loan mixes.
+- **Financial Aid Appeal Studio & Privacy-First Sharing**: Generates a tailored appeal letter grounded in the student's net price gap and encodes non-PII plan snapshots into Zod-validated URL hashes (income excluded by default) for counselors, parents, and peers.
 
 ### How We Built It
 - **Frontend**: React 19, TypeScript (strict mode), Vite 7, Tailwind CSS v4, Recharts

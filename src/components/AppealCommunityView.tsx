@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, Download, FileText, Share2, Users } from 'lucide-react';
-import BorderGlow from '@/components/reactbits/BorderGlow';
 import FuseButton from '@/components/reactbits/FuseButton';
 import GlideSelect from '@/components/reactbits/GlideSelect';
 import SpecularButton from '@/components/reactbits/SpecularButton';
@@ -203,59 +202,48 @@ export function AppealCommunityView({
               />
             </div>
 
-            <div className="rounded-xl bg-teal-50 dark:bg-teal-400/10 border border-teal-200 dark:border-teal-400/20 px-3.5 py-2.5 text-xs text-teal-900 dark:text-teal-100">
-              Current annual gap estimate: <strong className="font-mono">{formatCurrency(netPriceGap)}/yr</strong> · Your scholarship stack:{' '}
-              <strong className="font-mono">{formatCurrency(knapsack.totalExpectedSavings)}</strong>
+            <div className="ui-dashed bg-[var(--ui-bg)] px-3.5 py-2.5 font-mono text-xs text-[var(--ui-muted)]">
+              Current annual gap estimate: <strong className="text-[var(--ui-ink)]">{formatCurrency(netPriceGap)}/yr</strong> · Your scholarship stack:{' '}
+              <strong className="text-[var(--ui-ink)]">{formatCurrency(knapsack.totalExpectedSavings)}</strong>
             </div>
           </div>
         </SpotlightCard>
 
-        <BorderGlow
-          glowColor="166 58 34"
-          backgroundColor={isDark ? '#0e131b' : '#ffffff'}
-          borderRadius={22}
-          colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
-          fillOpacity={isDark ? 0.16 : 0.05}
-          className="xl:col-span-7"
-        >
-          <div className="p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-base font-semibold text-slate-900 dark:text-white">Live Draft Preview</h3>
-              <div className="flex flex-wrap items-center gap-2">
-                <SpecularButton
-                  size="sm"
-                  tint={isDark ? '#14b8a6' : '#0d9488'}
-                  tintOpacity={isDark ? 0.34 : 0.94}
-                  textColor="#ffffff"
-                  onClick={() => void copyText(letter, 'Appeal letter', 'appeal')}
-                >
-                  {copiedLetter ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  {copiedLetter ? 'Copied!' : 'Copy Letter'}
-                </SpecularButton>
-                <FuseButton
-                  label="Download .txt"
-                  undoLabel="Cancel"
-                  doneLabel="Saved!"
-                  icon={<Download className="w-3.5 h-3.5" />}
-                  size="sm"
-                  radius={10}
-                  background={isDark ? '#1e293b' : '#e2e8f0'}
-                  color={isDark ? '#f1f5f9' : '#0f172a'}
-                  fuseColor={isDark ? '#2dd4bf' : '#0d9488'}
-                  undoWindow={1200}
-                  onCommit={() => {
-                    downloadTextFile(`appeal-${profile.collegeId}.txt`, letter);
-                    onNotify('Downloaded appeal draft', `Saved appeal-${profile.collegeId}.txt locally.`);
-                    onLogAction('appeal', 'Downloaded appeal letter', `appeal-${profile.collegeId}.txt`);
-                  }}
-                />
-              </div>
+        <div className="sk-panel xl:col-span-7 p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="font-mono text-base font-semibold text-[var(--ui-ink)]">Live Draft Preview</h3>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void copyText(letter, 'Appeal letter', 'appeal')}
+                className="ui-btn inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--ui-btn-bg)] hover:bg-[var(--ui-btn-hover)] text-[var(--ui-btn-fg)] px-3.5 py-2 font-mono text-xs font-semibold cursor-pointer"
+              >
+                {copiedLetter ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                <span>{copiedLetter ? 'Copied!' : 'Copy Letter'}</span>
+              </button>
+              <FuseButton
+                label="Download .txt"
+                undoLabel="Cancel"
+                doneLabel="Saved!"
+                icon={<Download className="w-3.5 h-3.5" />}
+                size="sm"
+                radius={2}
+                background={isDark ? '#18181b' : '#e4e4e7'}
+                color={isDark ? '#fafafa' : '#09090b'}
+                fuseColor={isDark ? '#38bdf8' : '#09090b'}
+                undoWindow={1200}
+                onCommit={() => {
+                  downloadTextFile(`appeal-${profile.collegeId}.txt`, letter);
+                  onNotify('Downloaded appeal draft', `Saved appeal-${profile.collegeId}.txt locally.`);
+                  onLogAction('appeal', 'Downloaded appeal letter', `appeal-${profile.collegeId}.txt`);
+                }}
+              />
             </div>
-            <pre className="whitespace-pre-wrap font-sans text-xs leading-relaxed text-slate-800 dark:text-slate-200 bg-slate-50 dark:bg-slate-950/85 border border-slate-200 dark:border-slate-800 rounded-xl p-5 max-h-[380px] overflow-y-auto">
-              {letter}
-            </pre>
           </div>
-        </BorderGlow>
+          <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-[var(--ui-ink)] bg-[var(--ui-bg)] ui-dashed p-5 max-h-[380px] overflow-y-auto">
+            {letter}
+          </pre>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">

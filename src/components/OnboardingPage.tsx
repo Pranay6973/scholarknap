@@ -313,7 +313,7 @@ export function OnboardingPage({
                           {selectedCollege.name}
                         </div>
                         <div className="text-[11px] font-mono text-[var(--ui-muted)]">
-                          {selectedCollege.city}, {selectedCollege.state} · {selectedCollege.sector} · IPEDS #{selectedCollege.unit_id}
+                          {[selectedCollege.city, selectedCollege.state].filter(Boolean).join(', ')} · {selectedCollege.sector} · IPEDS #{selectedCollege.unit_id}
                         </div>
                       </div>
                       <button
@@ -337,7 +337,7 @@ export function OnboardingPage({
                         >
                           <div className="font-mono text-xs font-medium text-[var(--ui-ink)]">{c.name}</div>
                           <div className="text-[10.5px] font-mono text-[var(--ui-faint)]">
-                            {c.city}, {c.state} · {c.sector}
+                            {[c.city, c.state].filter(Boolean).join(', ')} · {c.sector}
                           </div>
                         </button>
                       ))}

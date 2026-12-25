@@ -181,7 +181,7 @@ export function CompareView({
                       </div>
                     }
                     back={
-                      <div className="h-full p-5 flex flex-col justify-between border border-teal-500/35 rounded-[20px] bg-slate-50 dark:bg-slate-950/95">
+                      <div className="h-full p-5 flex flex-col justify-between ui-dashed bg-[var(--ui-bg)]">
                         <div className="space-y-3">
                           <div className="text-[11px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-300">
                             Loan &amp; Aid Breakdown

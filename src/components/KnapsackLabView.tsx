@@ -12,7 +12,6 @@ import {
 } from 'recharts';
 import { Calendar, Code2, ExternalLink, Lock, Plus, Sparkles, Trash2, Unlock, Upload } from 'lucide-react';
 import ActivityRibbon from '@/components/reactbits/ActivityRibbon';
-import BorderGlow from '@/components/reactbits/BorderGlow';
 import ElasticSlider from '@/components/reactbits/ElasticSlider';
 import GlideSelect from '@/components/reactbits/GlideSelect';
 import RubberSegment from '@/components/reactbits/RubberSegment';
@@ -283,102 +282,94 @@ export function KnapsackLabView({
   const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.08)';
   const tickColor = isDark ? '#94a3b8' : '#475569';
   const tooltipStyle = {
-    background: isDark ? '#0b1220' : '#ffffff',
-    border: isDark ? '1px solid rgba(45,212,191,0.35)' : '1px solid rgba(13,148,136,0.3)',
-    borderRadius: 12,
-    color: isDark ? '#f1f5f9' : '#0f172a',
+    background: isDark ? '#0f1012' : '#ffffff',
+    border: isDark ? '1px dashed rgba(255,255,255,0.22)' : '1px dashed rgba(9,9,11,0.24)',
+    borderRadius: 2,
+    color: isDark ? '#fafafa' : '#09090b',
   };
   const inputCls =
-    'w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950/90 px-3 py-2 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 outline-none focus:border-teal-500 transition-colors';
+    'w-full rounded-[2px] border border-[var(--ui-border)] bg-[var(--ui-bg)] px-3 py-2 font-mono text-xs sm:text-sm text-[var(--ui-ink)] placeholder:text-[var(--ui-faint)] outline-none focus:border-[var(--ui-ink)] transition-colors';
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Control Deck */}
-      <BorderGlow
-        glowColor="166 58 34"
-        backgroundColor={isDark ? '#0e131b' : '#ffffff'}
-        borderRadius={22}
-        colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
-        fillOpacity={isDark ? 0.16 : 0.05}
-      >
-        <div className="p-6 md:p-8 space-y-6">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="space-y-1.5">
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-teal-600 dark:text-teal-300">
-                <Sparkles className="w-3.5 h-3.5" />
-                Exact 0/1 Dynamic Programming Solver
-              </div>
-              <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-                Your Personal Scholarship Knapsack
-              </h2>
-              <p className="text-slate-600 dark:text-slate-400 text-sm max-w-2xl">
-                Add real scholarships, grants, or work-study options you plan to apply for. ScholarKnap packs the
-                highest expected value subset into your real application time budget.
-              </p>
+      <div className="sk-panel p-6 md:p-7 space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 border border-[var(--ui-info-border)] bg-[var(--ui-info-bg)] px-2.5 py-0.5 text-[10.5px] font-mono uppercase tracking-widest text-[var(--ui-info-fg)]">
+              <Sparkles className="w-3 h-3" />
+              Exact 0/1 Dynamic Programming Solver
             </div>
-            <RubberSegment
-              aria-label="Optimization risk mode"
-              items={[
-                { value: 'conservative', label: 'Safe' },
-                { value: 'balanced', label: 'Balanced' },
-                { value: 'upside', label: 'Upside' },
-              ]}
-              value={profile.riskMode}
-              onChange={(v) => onRiskModeChange(v as 'balanced' | 'conservative' | 'upside')}
-              trackColor={isDark ? 'rgba(15, 23, 42, 0.9)' : '#e2e8f0'}
-              thumbColor={isDark ? '#14b8a6' : '#0d9488'}
-              textColor={isDark ? '#94a3b8' : '#475569'}
-              activeTextColor={isDark ? '#041214' : '#ffffff'}
-              size="sm"
-              radius={12}
+            <h2 className="font-mono text-xl md:text-2xl font-semibold tracking-tight text-[var(--ui-ink)]">
+              Your Personal Scholarship Knapsack
+            </h2>
+            <p className="text-[var(--ui-muted)] text-xs sm:text-sm max-w-2xl leading-relaxed">
+              Add real scholarships, grants, or work-study options you plan to apply for. ScholarKnap packs the
+              highest expected value subset into your real application time budget.
+            </p>
+          </div>
+          <RubberSegment
+            aria-label="Optimization risk mode"
+            items={[
+              { value: 'conservative', label: 'Safe' },
+              { value: 'balanced', label: 'Balanced' },
+              { value: 'upside', label: 'Upside' },
+            ]}
+            value={profile.riskMode}
+            onChange={(v) => onRiskModeChange(v as 'balanced' | 'conservative' | 'upside')}
+            trackColor={isDark ? '#08090a' : '#f4f4f5'}
+            thumbColor={isDark ? '#fafafa' : '#09090b'}
+            textColor={isDark ? '#a1a1aa' : '#52525b'}
+            activeTextColor={isDark ? '#09090b' : '#fafafa'}
+            size="sm"
+            radius={2}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center pt-3 border-t border-dashed border-[var(--ui-border)]">
+          <div className="lg:col-span-2 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--ui-faint)]">
+              <span>Application Time Budget</span>
+              <span className="font-semibold text-[var(--ui-ink)] tabular-nums">
+                {profile.hoursBudget}h budget · {knapsack.totalHoursUsed}h packed · {knapsack.hoursRemaining}h spare
+              </span>
+            </div>
+            <ElasticSlider
+              value={profile.hoursBudget}
+              startingValue={0}
+              maxValue={60}
+              isStepped
+              stepSize={1}
+              onChange={onHoursChange}
+              formatValue={(v) => `${Math.round(v)}h`}
+              leftIcon={<span className="text-[11px] font-mono text-[var(--ui-faint)]">0h</span>}
+              rightIcon={<span className="text-[11px] font-mono text-[var(--ui-faint)]">60h</span>}
+              rangeColor={isDark ? '#fafafa' : '#09090b'}
+              trackColor={isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(9, 9, 11, 0.14)'}
+              thumbColor={isDark ? '#fafafa' : '#09090b'}
+              valuePosition="top"
+              thickness={8}
+              activeThickness={12}
             />
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center pt-1">
-            <div className="lg:col-span-2 space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                <span>Application Time Budget</span>
-                <span className="font-mono font-semibold text-teal-600 dark:text-teal-300 tabular-nums">
-                  {profile.hoursBudget}h budget · {knapsack.totalHoursUsed}h packed · {knapsack.hoursRemaining}h spare
-                </span>
-              </div>
-              <ElasticSlider
-                value={profile.hoursBudget}
-                startingValue={0}
-                maxValue={60}
-                isStepped
-                stepSize={1}
-                onChange={onHoursChange}
-                formatValue={(v) => `${Math.round(v)}h`}
-                leftIcon={<span className="text-[11px] font-mono text-slate-400">0h</span>}
-                rightIcon={<span className="text-[11px] font-mono text-slate-400">60h</span>}
-                rangeColor={isDark ? '#2dd4bf' : '#0d9488'}
-                trackColor={isDark ? 'rgba(148, 163, 184, 0.2)' : 'rgba(15, 23, 42, 0.12)'}
-                thumbColor={isDark ? '#f0fdfa' : '#ffffff'}
-                valuePosition="top"
-                thickness={10}
-                activeThickness={14}
-              />
+          <div className="ui-dashed bg-[var(--ui-bg)] p-4 space-y-1">
+            <div className="text-[10.5px] font-mono uppercase tracking-wider text-[var(--ui-info-fg)]">
+              Marginal +5 Hour Gain
             </div>
-
-            <div className="rounded-xl bg-teal-50 dark:bg-teal-400/10 border border-teal-200 dark:border-teal-400/20 p-4 space-y-1">
-              <div className="text-[11px] font-mono uppercase tracking-wider text-teal-700 dark:text-teal-300">
-                Marginal +5 Hour Gain
-              </div>
-              <div className="text-2xl font-bold text-slate-900 dark:text-white tabular-nums">
-                +{formatCurrency(marginal.additionalSavings)}
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                {catalog.length === 0
-                  ? 'Add scholarships below to compute ROI.'
-                  : marginal.nextBestItem
-                    ? `Next unlock: ${marginal.nextBestItem.name}`
-                    : 'All added opportunities are packed.'}
-              </p>
+            <div className="font-mono text-2xl font-semibold text-[var(--ui-ink)] tabular-nums">
+              +{formatCurrency(marginal.additionalSavings)}
             </div>
+            <p className="font-mono text-[11px] text-[var(--ui-muted)]">
+              {catalog.length === 0
+                ? 'Add scholarships below to compute ROI.'
+                : marginal.nextBestItem
+                  ? `Next unlock: ${marginal.nextBestItem.name}`
+                  : 'All added opportunities are packed.'}
+            </p>
           </div>
         </div>
-      </BorderGlow>
+      </div>
 
       {/* Add Real Scholarship Form */}
       <SpotlightCard theme={theme} className="sk-panel rounded-2xl p-6 space-y-5 !overflow-visible">
@@ -553,7 +544,7 @@ export function KnapsackLabView({
           <div className="flex items-end">
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 rounded-[10px] bg-teal-600 dark:bg-teal-500 hover:bg-teal-500 dark:hover:bg-teal-400 text-white dark:text-slate-950 font-semibold text-sm px-4 py-2.5 shadow-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all cursor-pointer"
+              className="ui-btn w-full inline-flex items-center justify-center gap-2 rounded-[2px] bg-[var(--ui-btn-bg)] hover:bg-[var(--ui-btn-hover)] text-[var(--ui-btn-fg)] font-mono font-semibold text-xs px-4 py-2.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" /> Add to Knapsack
             </button>
@@ -688,9 +679,9 @@ export function KnapsackLabView({
                 <button
                   type="button"
                   onClick={() => setShowMath((v) => !v)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-mono text-stone-700 dark:text-slate-300 hover:border-teal-500/60 transition-colors cursor-pointer"
+                  className="ui-btn inline-flex items-center gap-1.5 rounded-[2px] ui-dashed bg-[var(--ui-bg)] px-3 py-1.5 text-xs font-mono text-[var(--ui-ink)] hover:bg-[var(--ui-surface-2)] cursor-pointer"
                 >
-                  <Code2 className="w-3.5 h-3.5 text-teal-600 dark:text-emerald-400" />
+                  <Code2 className="w-3.5 h-3.5" />
                   {showMath ? 'Hide DP Math' : 'Inspect DP Math'}
                 </button>
                 {knapsack.selectedItems.length > 0 && (
@@ -700,7 +691,7 @@ export function KnapsackLabView({
                       const ics = generateScholarshipCalendarIcs(knapsack.selectedItems);
                       downloadTextFile('scholarknap-deadlines.ics', ics);
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 dark:bg-emerald-500 text-white dark:text-slate-950 font-semibold text-xs px-3 py-1.5 hover:bg-teal-600 dark:hover:bg-emerald-400 transition-colors cursor-pointer"
+                    className="ui-btn inline-flex items-center gap-1.5 rounded-[2px] bg-[var(--ui-btn-bg)] text-[var(--ui-btn-fg)] font-mono font-semibold text-xs px-3 py-1.5 hover:bg-[var(--ui-btn-hover)] cursor-pointer"
                   >
                     <Calendar className="w-3.5 h-3.5" />
                     Export Deadlines (.ics)
@@ -710,15 +701,15 @@ export function KnapsackLabView({
             </div>
 
             {showMath && (
-              <div className="mb-5 rounded-xl border border-dashed border-teal-600/35 dark:border-emerald-400/30 bg-teal-50/50 dark:bg-emerald-950/25 p-4 text-xs font-mono space-y-1.5 text-stone-700 dark:text-slate-300">
-                <div className="text-teal-800 dark:text-emerald-300 font-semibold">
+              <div className="mb-5 ui-dashed bg-[var(--ui-bg)] p-4 text-xs font-mono space-y-1.5 text-[var(--ui-muted)]">
+                <div className="text-[var(--ui-ink)] font-semibold">
                   Exact 0/1 Knapsack Recurrence (0.5h integer weights)
                 </div>
                 <div>dp[i][w] = max(dp[i-1][w], dp[i-1][w - 2·h_i] + U(award_i, p_i, mode))</div>
                 <div>
-                  Risk Mode: <span className="text-stone-900 dark:text-white">{profile.riskMode}</span> ·
+                  Risk Mode: <span className="text-[var(--ui-ink)]">{profile.riskMode}</span> ·
                   Utility: {profile.riskMode === 'conservative' ? 'potential × p^1.45' : profile.riskMode === 'upside' ? 'potential × p^0.72' : 'potential × p'} ·
-                  States Evaluated: <span className="text-teal-700 dark:text-emerald-300">{knapsack.solverCellsEvaluated.toLocaleString()}</span>
+                  States Evaluated: <span className="text-[var(--ui-info-fg)]">{knapsack.solverCellsEvaluated.toLocaleString()}</span>
                 </div>
               </div>
             )}

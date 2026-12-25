@@ -13,7 +13,6 @@ import {
   YAxis,
 } from 'recharts';
 import { AlertCircle, Building2, ExternalLink, GraduationCap, Search, ShieldCheck } from 'lucide-react';
-import BorderGlow from '@/components/reactbits/BorderGlow';
 import ContextMeter from '@/components/reactbits/ContextMeter';
 import ElasticSlider from '@/components/reactbits/ElasticSlider';
 import GlideSelect from '@/components/reactbits/GlideSelect';
@@ -220,7 +219,7 @@ export function PlannerView({
                   >
                     <div className="text-sm font-medium text-slate-900 dark:text-white truncate">{c.name}</div>
                     <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                      {c.city}, {c.state} · {c.sector}
+                      {[c.city, c.state].filter(Boolean).join(', ')} · {c.sector}
                     </div>
                   </button>
                 ))}
@@ -508,64 +507,56 @@ export function PlannerView({
 
         {plan && monteCarlo && (
           <>
-            <BorderGlow
-              glowColor="166 58 34"
-              backgroundColor={isDark ? '#0e131b' : '#ffffff'}
-              borderRadius={22}
-              colors={isDark ? ['#10b981', '#0ea5e9'] : ['#0f766e', '#0369a1']}
-              fillOpacity={isDark ? 0.16 : 0.05}
-            >
-              <div className="p-5 sm:p-7 space-y-5">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="space-y-1.5 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-wider">
-                      <span className="px-2.5 py-0.5 rounded-full border bg-teal-500/12 border-teal-500/35 text-teal-700 dark:text-teal-300">
-                        LIVE GRADBUDDY · {plan.engine}
+            <div className="sk-panel p-5 sm:p-7 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="space-y-2 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-[10.5px] font-mono uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 border border-[var(--ui-info-border)] bg-[var(--ui-info-bg)] text-[var(--ui-info-fg)]">
+                      LIVE GRADBUDDY · {plan.engine}
+                    </span>
+                    {plan.freeTuitionFlag && (
+                      <span className="px-2.5 py-0.5 bg-emerald-500/12 border border-emerald-500/40 text-emerald-600 dark:text-emerald-400">
+                        FREE TUITION PROGRAM
                       </span>
-                      {plan.freeTuitionFlag && (
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/12 border border-emerald-500/35 text-emerald-700 dark:text-emerald-300">
-                          FREE TUITION PROGRAM
-                        </span>
-                      )}
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">
-                      {profile.transferTwoPlusTwo && netBorrowedAfterStack === 0
-                        ? 'Debt-free at graduation with 2+2 Transfer + your scholarships!'
-                        : plan.headlineTitle}
-                    </h2>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 max-w-2xl">
-                      {profile.transferTwoPlusTwo
-                        ? `2+2 Community College Transfer overlay active (est. −${formatCurrency(transferReduction)} borrowed on top of live GradBuddy model).`
-                        : plan.headlineLead}
-                    </p>
+                    )}
                   </div>
-                  {loadingPlan && (
-                    <LatticeLoader label="Updating" color={isDark ? '#2dd4bf' : '#0d9488'} cellSize={5} gap={3} fontSize={11} showTimer />
-                  )}
+                  <h2 className="font-mono text-xl sm:text-2xl font-semibold text-[var(--ui-ink)] leading-snug">
+                    {profile.transferTwoPlusTwo && netBorrowedAfterStack === 0
+                      ? 'Debt-free at graduation with 2+2 Transfer + your scholarships!'
+                      : plan.headlineTitle}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[var(--ui-muted)] max-w-2xl leading-relaxed">
+                    {profile.transferTwoPlusTwo
+                      ? `2+2 Community College Transfer overlay active (est. −${formatCurrency(transferReduction)} borrowed on top of live GradBuddy model).`
+                      : plan.headlineLead}
+                  </p>
                 </div>
-
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-                  {[
-                    { lbl: 'Sticker Cost / yr', val: formatCurrency(plan.tuition + plan.roomAndBoard + plan.otherExpenses), cls: 'text-slate-900 dark:text-white' },
-                    { lbl: 'Est. Start Salary', val: formatCurrency(plan.startingIncome), cls: 'text-teal-600 dark:text-teal-300' },
-                    { lbl: 'Min Fixed Pay', val: `${formatCurrency(plan.lowestFixedMonthlyPayment || plan.minimumMonthlyPayment)}/mo`, cls: 'text-amber-600 dark:text-amber-300' },
-                    { lbl: 'P50 Debt-Free', val: formatMonthsToYears(monteCarlo.p50Months), cls: 'text-sky-600 dark:text-sky-300' },
-                  ].map((m) => (
-                    <div key={m.lbl} className="rounded-xl bg-slate-100/90 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 p-3.5">
-                      <div className="text-[10px] font-mono uppercase text-slate-500 dark:text-slate-400">{m.lbl}</div>
-                      <div className={`text-base sm:text-lg font-bold tabular-nums mt-0.5 ${m.cls}`}>{m.val}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {plan.tuitionCoveredNote && (
-                  <div className="flex items-start gap-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-400/25 p-3.5 text-xs text-emerald-900 dark:text-emerald-100">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-300 shrink-0 mt-0.5" />
-                    <span>{plan.tuitionCoveredNote}</span>
-                  </div>
+                {loadingPlan && (
+                  <LatticeLoader label="Updating" color={isDark ? '#fafafa' : '#09090b'} cellSize={5} gap={3} fontSize={11} showTimer />
                 )}
               </div>
-            </BorderGlow>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+                {[
+                  { lbl: 'Sticker Cost / yr', val: formatCurrency(plan.tuition + plan.roomAndBoard + plan.otherExpenses), cls: 'text-[var(--ui-ink)]' },
+                  { lbl: 'Est. Start Salary', val: formatCurrency(plan.startingIncome), cls: 'text-emerald-600 dark:text-emerald-400' },
+                  { lbl: 'Min Fixed Pay', val: `${formatCurrency(plan.lowestFixedMonthlyPayment || plan.minimumMonthlyPayment)}/mo`, cls: 'text-amber-600 dark:text-amber-400' },
+                  { lbl: 'P50 Debt-Free', val: formatMonthsToYears(monteCarlo.p50Months), cls: 'text-[var(--ui-info-fg)]' },
+                ].map((m) => (
+                  <div key={m.lbl} className="ui-dashed bg-[var(--ui-bg)] p-3.5">
+                    <div className="text-[10px] font-mono uppercase text-[var(--ui-faint)]">{m.lbl}</div>
+                    <div className={`font-mono text-base sm:text-lg font-semibold tabular-nums mt-0.5 ${m.cls}`}>{m.val}</div>
+                  </div>
+                ))}
+              </div>
+
+              {plan.tuitionCoveredNote && (
+                <div className="flex items-start gap-2.5 bg-emerald-500/10 border border-emerald-500/35 p-3.5 font-mono text-xs text-emerald-700 dark:text-emerald-300">
+                  <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{plan.tuitionCoveredNote}</span>
+                </div>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
               <SpotlightCard theme={theme} className="sk-panel rounded-2xl md:col-span-8 p-5 flex flex-col justify-between gap-4">
