@@ -713,8 +713,8 @@ export default function App() {
         <div className="relative z-10 flex min-h-screen flex-1 flex-col lg:pl-[var(--ui-sidebar-w)] transition-[padding-left] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] min-w-0">
           {/* Fixed Architectural Header Bar */}
           <header className="sticky top-0 z-30 h-16 md:h-20 ui-divider-b bg-[var(--ui-bg)]/92 backdrop-blur-md">
-            <div className="flex h-full w-full items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-12 gap-3">
-              <div className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-full w-full items-center justify-between gap-2 px-3 sm:px-6 lg:px-10 xl:px-12">
+              <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(true)}
@@ -724,7 +724,7 @@ export default function App() {
                   <Menu className="h-4 w-4" />
                 </button>
                 <div className="lg:hidden shrink-0">
-                  <BrandLogo size={32} />
+                  <BrandLogo size={32} compactOnMobile />
                 </div>
 
                 <div className="hidden lg:flex items-center gap-2 font-mono text-xs min-w-0">
@@ -774,12 +774,12 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('activity')}
-                  className="ui-btn inline-flex h-9 items-center gap-1.5 rounded-[2px] bg-[var(--ui-btn-bg)] px-3 font-mono text-xs font-medium text-[var(--ui-btn-fg)] hover:bg-[var(--ui-btn-hover)] cursor-pointer"
+                  className="ui-btn inline-flex h-9 items-center gap-1.5 rounded-[2px] bg-[var(--ui-btn-bg)] px-2.5 sm:px-3 font-mono text-xs font-medium text-[var(--ui-btn-fg)] hover:bg-[var(--ui-btn-hover)] cursor-pointer shrink-0"
                   title={`${session.fullName} — Account & Activity`}
                   aria-label="Account & Activity"
                 >
                   <User className="h-3.5 w-3.5 shrink-0" />
-                  <span className="max-w-[96px] sm:max-w-[140px] truncate">{session.fullName.split(' ')[0]}</span>
+                  <span className="hidden min-[400px]:inline max-w-[96px] sm:max-w-[140px] truncate">{session.fullName.split(' ')[0]}</span>
                 </button>
               </div>
             </div>

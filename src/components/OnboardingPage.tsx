@@ -134,22 +134,22 @@ export function OnboardingPage({
   return (
     <div className="min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-ink)]">
       <header className="h-16 md:h-20 ui-divider-b bg-[var(--ui-bg)]/90 backdrop-blur-md">
-        <div className="h-full w-full px-4 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <BrandLogo size={32} />
+        <div className="h-full w-full px-3 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+            <BrandLogo size={32} compactOnMobile />
             <span className="hidden sm:inline-flex items-center gap-1.5 ui-dashed bg-[var(--ui-surface)] px-2.5 py-1 font-mono text-[11px] text-[var(--ui-muted)]">
               <span>Onboarding</span>
               <span className="text-[var(--ui-faint)]">/</span>
               <span className="text-[var(--ui-ink)]">Step 0{step}</span>
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <GitHubLink />
             <ThemeToggle />
             <button
               type="button"
               onClick={onSignOut}
-              className="ui-btn ui-dashed bg-[var(--ui-bg)] px-3 h-9 font-mono text-xs text-[var(--ui-muted)] hover:text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer"
+              className="ui-btn ui-dashed bg-[var(--ui-bg)] px-2.5 sm:px-3 h-9 font-mono text-xs text-[var(--ui-muted)] hover:text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] cursor-pointer whitespace-nowrap"
             >
               Sign out
             </button>

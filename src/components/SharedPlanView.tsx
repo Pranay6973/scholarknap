@@ -66,23 +66,24 @@ export function SharedPlanView({
     <div className="min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-ink)]">
       {/* Sticky Minimal Architectural Header */}
       <header className="sticky top-0 z-30 h-16 md:h-20 ui-divider-b bg-[var(--ui-bg)]/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-full w-full max-w-6xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={onBack}
             aria-label="ScholarKnap Home"
             className="flex items-center cursor-pointer shrink-0"
           >
-            <BrandLogo size={32} />
+            <BrandLogo size={32} compactOnMobile />
           </button>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <GitHubLink />
             <ThemeToggle />
             <button
               type="button"
               onClick={onBack}
-              className="ui-btn inline-flex h-9 items-center gap-1.5 border border-[var(--ui-border)] bg-[var(--ui-surface)] px-3 font-mono text-xs text-[var(--ui-ink)] hover:bg-[var(--ui-surface-2)] cursor-pointer"
+              aria-label="Back to ScholarKnap"
+              className="ui-btn inline-flex h-9 items-center gap-1.5 border border-[var(--ui-border)] bg-[var(--ui-surface)] px-2.5 sm:px-3 font-mono text-xs text-[var(--ui-ink)] hover:bg-[var(--ui-surface-2)] cursor-pointer shrink-0"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Back</span>

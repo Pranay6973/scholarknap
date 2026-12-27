@@ -1,6 +1,7 @@
 interface BrandLogoProps {
   size?: number;
   showText?: boolean;
+  compactOnMobile?: boolean;
   subtitle?: string;
   inverted?: boolean;
   className?: string;
@@ -13,6 +14,7 @@ interface BrandLogoProps {
 export function BrandLogo({
   size = 28,
   showText = true,
+  compactOnMobile = false,
   subtitle,
   inverted = false,
   className = '',
@@ -41,7 +43,7 @@ export function BrandLogo({
       </svg>
 
       {showText && (
-        <span className="text-left leading-none">
+        <span className={compactOnMobile ? 'hidden sm:block text-left leading-none' : 'text-left leading-none'}>
           <span className={`block font-mono text-[15px] font-semibold tracking-tight ${inkCls}`}>
             ScholarKnap
           </span>

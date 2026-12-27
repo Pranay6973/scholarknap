@@ -275,18 +275,18 @@ export function LandingPage({ apiStatus, onGoAuth }: LandingPageProps) {
       <div className="flex min-h-screen flex-1 flex-col lg:pl-[var(--ui-sidebar-w)] transition-[padding-left] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] min-w-0">
         {/* Fixed Top Header */}
         <header className="fixed top-0 left-0 lg:left-[var(--ui-sidebar-w)] right-0 z-30 h-16 md:h-20 ui-divider-b bg-[var(--ui-bg)]/90 backdrop-blur-md transition-[left,background-color,border-color] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]">
-          <div className="flex h-full w-full items-center justify-between px-4 sm:px-6 lg:px-10 xl:px-12">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="flex lg:hidden items-center gap-2.5 shrink-0">
+          <div className="flex h-full w-full items-center justify-between gap-2 px-3 sm:px-6 lg:px-10 xl:px-12">
+            <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0">
+              <div className="flex lg:hidden items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setMobileOpen(true)}
                   aria-label="Open navigation sidebar"
-                  className="inline-flex h-9 w-9 items-center justify-center ui-dashed bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] transition-colors cursor-pointer"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center ui-dashed bg-[var(--ui-bg)] text-[var(--ui-ink)] hover:bg-[var(--ui-surface)] transition-colors cursor-pointer"
                 >
                   <Menu className="h-4 w-4" />
                 </button>
-                <BrandLogo size={32} />
+                <BrandLogo size={32} compactOnMobile />
               </div>
 
               <div className="hidden lg:flex items-center gap-2 font-mono text-xs">

@@ -49,20 +49,21 @@ export function AuthPage({ initialMode, onAuthenticated, onBack }: AuthPageProps
     <div className="min-h-screen flex flex-col bg-[var(--ui-bg)] text-[var(--ui-ink)]">
       {/* Top Bar */}
       <header className="h-16 md:h-20 ui-divider-b bg-[var(--ui-bg)]/90 backdrop-blur-md">
-        <div className="h-full w-full px-4 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <div className="h-full w-full px-3 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
             <button
               type="button"
               onClick={onBack}
-              className="ui-btn inline-flex items-center gap-1.5 ui-dashed bg-[var(--ui-surface)] px-3 py-1.5 font-mono text-xs text-[var(--ui-ink)] hover:bg-[var(--ui-surface-2)] cursor-pointer"
+              aria-label="Back to home"
+              className="ui-btn inline-flex h-9 items-center gap-1.5 ui-dashed bg-[var(--ui-surface)] px-2.5 sm:px-3 font-mono text-xs text-[var(--ui-ink)] hover:bg-[var(--ui-surface-2)] cursor-pointer shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Home</span>
+              <span className="hidden sm:inline">Home</span>
             </button>
-            <BrandLogo size={32} />
+            <BrandLogo size={32} compactOnMobile />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <GitHubLink />
             <ThemeToggle />
           </div>
